@@ -3,10 +3,10 @@ let lessonId=null,slideIndex=0;
 const lessonAnswers=new Map();
 function showLessons(main){
  if(!lessonId){
-  main.append(lead('Your songwriting lessons','Understand one idea at a time.','Five short slide decks based on your playbook and course materials. Read, compare examples, and move at your own pace.'));
+  main.append(lead('Your songwriting lessons','Understand one idea at a time.',''+SongwritingLessons.length+' short slide decks based on your playbook and course materials. Read, compare examples, and move at your own pace.'));
   const overview=node('div','','lesson-grid');
   for(const lesson of SongwritingLessons){const card=node('section','','lesson-card');card.append(node('div','LESSON '+lesson.number,'eyebrow'),node('h2',lesson.title),node('p',lesson.subtitle),node('span',lesson.slides.length+' slides · explanation, examples & a question','help'),button('Open lesson →',()=>{lessonId=lesson.id;slideIndex=0;render();},'primary'));overview.append(card);}main.append(overview);
-  const note=node('p','Adapted from your five-week notes, practice workbook, playbook, and supporting PDFs. The examples are newly written to explain the ideas. This is an independent learning companion, not an official course publication.','lesson-source');main.append(note);return;
+  const note=node('p','Adapted from your course notes, practice workbook, playbook, supporting PDFs, and supplied transcript screenshots. The examples are newly written to explain the ideas. This is an independent learning companion, not an official course publication.','lesson-source');main.append(note);return;
  }
  const lesson=SongwritingLessons.find(l=>l.id===lessonId),slide=lesson.slides[slideIndex];
  const toolbar=node('div','','lesson-toolbar');toolbar.append(button('← All lessons',()=>{lessonId=null;render();}));const choose=node('div'),label=node('label','Lesson');label.htmlFor='lessonChooser';const select=node('select');select.id='lessonChooser';for(const l of SongwritingLessons)select.append(new Option(l.number+' · '+l.title,l.id));select.value=lesson.id;select.onchange=()=>{lessonId=select.value;slideIndex=0;render();};choose.append(label,select);toolbar.append(choose);main.append(toolbar);

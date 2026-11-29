@@ -37,4 +37,314 @@ const SongwritingLessons=[
 {kind:'check',title:'What needs to reach the listener?',question:'A lyric comes from a complicated personal event. What does the listener necessarily need?',options:['Every fact in the order it happened.','Enough specific detail to connect with the emotional experience.'],answer:1,explanation:'The song can stand on its own through imagery, perspective, and implication. You choose how much personal context to reveal.'},
 {kind:'recap',title:'Bring the five ideas together',body:'Choose an angle. Gather evidence. Decide what to omit. Develop an image. Review the choices that make the experience connect.',points:['Evidence makes the feeling perceptible.','Omission leaves room for discovery.','Angle creates focus.','Critique makes your choices more intentional.'],takeaway:'The question: Can these lines connect without an explanation of my history?'}]}
 ];
+SongwritingLessons.push(...[
+  {
+    "id": "place",
+    "number": "06",
+    "title": "Week 6 · A Place Without Its Name",
+    "subtitle": "Make a place vivid through clues and feeling.",
+    "source": "Week 6 transcript screenshot · 00:01–00:48 · supplied November 29, 2026",
+    "slides": [
+      {
+        "kind": "concept",
+        "title": "Let a place become a feeling",
+        "body": "Week 6 asks you to write about where you are from or a place you love, using precise details while leaving its name unstated.",
+        "points": [
+          "Choose a town, region, country, or another place you know.",
+          "Notice how you actually feel about it.",
+          "Decide what you want a listener to feel."
+        ],
+        "takeaway": "The place supplies the details. Your relationship to it supplies the angle."
+      },
+      {
+        "kind": "comparison",
+        "title": "A name locates. A detail brings us closer.",
+        "before": "I miss the town where I grew up.",
+        "after": "The bakery shutter rattles at five.\nWarm paper fogs the bus-stop glass.",
+        "body": "These original lines suggest a lived-in place through sound, warmth, and a routine. They leave the location open. The listener does not need to solve its identity.",
+        "takeaway": "Choose details someone could experience, rather than a list of landmarks."
+      },
+      {
+        "kind": "concept",
+        "title": "Be specific without naming the place",
+        "body": "A detail can be local and precise without being a famous landmark. Look at the everyday life of the place.",
+        "points": [
+          "A repeated sound at a particular hour.",
+          "A familiar food, smell, texture, or weather pattern.",
+          "A phrase, gesture, or habit people share.",
+          "An ordinary object that belongs to your memory."
+        ],
+        "takeaway": "The exercise asks for hints rather than the location’s name."
+      },
+      {
+        "kind": "concept",
+        "title": "Your feeling is part of the subject",
+        "body": "The same street can mean comfort to one narrator and confinement to another. Brainstorm your relationship to the place before choosing details.",
+        "points": [
+          "What do you love, miss, resist, or feel conflicted about?",
+          "Which ordinary scene carries that feeling?",
+          "Could an affectionate or amusing detail invite recognition?"
+        ],
+        "takeaway": "You are choosing how the place feels from a particular point of view."
+      },
+      {
+        "kind": "comparison",
+        "title": "One place, two emotional angles",
+        "before": "The shutters clap along the lane.\nI slow my steps to hear them again.",
+        "after": "The shutters clap along the lane.\nI count the turns until the train.",
+        "body": "The recurring sound stays the same. The narrator’s action shifts the scene toward attachment or departure. These are possible readings, not fixed meanings.",
+        "takeaway": "An action can change the emotional meaning of the setting."
+      },
+      {
+        "kind": "check",
+        "title": "What serves the Week 6 exercise?",
+        "question": "Which approach best matches the assignment?",
+        "options": [
+          "Name the place immediately, then list its attractions.",
+          "Choose precise local details and an emotional angle while leaving the place unnamed."
+        ],
+        "answer": 1,
+        "explanation": "The exercise combines specificity, feeling, and omission. A listener can connect through recognition even without identifying the location."
+      },
+      {
+        "kind": "recap",
+        "title": "Keep the place unnamed, not unfelt",
+        "body": "Choose one place, notice your feelings, and imagine the listener’s experience. Let a few specific details do the locating.",
+        "points": [
+          "Use a scene rather than a travel brochure.",
+          "Hint at the place without saying its name.",
+          "Let comfort, amusement, tension, or recognition guide your choices."
+        ],
+        "takeaway": "What do I feel about this place—and how can a listener experience that?"
+      }
+    ]
+  },
+  {
+    "id": "literary-devices",
+    "number": "07",
+    "title": "Literary Devices",
+    "subtitle": "Understand alliteration, metaphor, and simile.",
+    "source": "Literary Devices transcript screenshots · 00:00–07:24 · supplied November 29, 2026; selected excerpts, not a complete transcript",
+    "slides": [
+      {
+        "kind": "concept",
+        "title": "Devices are choices that create an effect",
+        "body": "This lesson introduces ways sound and comparison can make lyrics more vivid, memorable, and expressive.",
+        "points": [
+          "Alliteration repeats an initial consonant sound.",
+          "Metaphor presents one thing as another.",
+          "Simile compares things explicitly, often with like or as."
+        ],
+        "takeaway": "Choose a device for what it helps the listener hear, picture, or feel."
+      },
+      {
+        "kind": "comparison",
+        "title": "Alliteration works through sound",
+        "before": "The boat moves past the dock.",
+        "after": "The boat bumps the broken berth.",
+        "body": "The repeated b sound draws the ear to the movement. Alliteration concerns sounds, not just matching letters: city and candle start with different sounds despite sharing a letter.",
+        "takeaway": "Repetition can create musicality and place emphasis."
+      },
+      {
+        "kind": "concept",
+        "title": "What can repeated sounds do?",
+        "body": "Alliteration can support rhythm, make a phrase memorable, or bring attention to an important image. Its effect also depends on melody and delivery.",
+        "points": [
+          "Read or sing the phrase aloud.",
+          "Notice which words receive extra attention.",
+          "Check whether the phrase remains easy to say.",
+          "If everything is emphasized, the focal point may disappear."
+        ],
+        "takeaway": "The course recommends using sound repetition selectively, rather than making every line a tongue twister."
+      },
+      {
+        "kind": "comparison",
+        "title": "Metaphor gives an experience a form",
+        "before": "The station is noisy.",
+        "after": "The station is a hive before dawn.",
+        "body": "The second line links a station with a hive. The comparison brings associations of activity, clustering, and overlapping sound. It is figurative rather than a literal claim.",
+        "takeaway": "A comparison can carry an image with less explanation."
+      },
+      {
+        "kind": "concept",
+        "title": "Why use a metaphor?",
+        "body": "A comparison can condense a complicated feeling into something a listener can imagine. It can also invite interpretation and reveal the narrator’s attitude.",
+        "points": [
+          "Imagery: give an idea a visible or physical form.",
+          "Emotional connection: link it with something that already carries feeling.",
+          "Compression: let a short image suggest several associations.",
+          "Perspective: show how this particular narrator sees the subject."
+        ],
+        "takeaway": "Ask which qualities actually connect the two things."
+      },
+      {
+        "kind": "comparison",
+        "title": "Metaphor and simile: hear the difference",
+        "before": "Your silence is a locked room.",
+        "after": "Your silence feels like a locked room.",
+        "body": "The metaphor identifies silence with a room. The simile makes the comparison explicit with like. The added words also change the rhythm and syllable count.",
+        "takeaway": "Choose the comparison and phrasing that fit the meaning and the sung line."
+      },
+      {
+        "kind": "comparison",
+        "title": "Keep the image easy to follow",
+        "before": "Our bridge took root\nand swallowed the key.",
+        "after": "I keep repainting our bridge,\nbut never cross the stream.",
+        "body": "The first version jumps among several image systems without a clear link. The second develops one. Image collisions can be deliberate stylistic choices; this lesson cautions against accidental confusion.",
+        "takeaway": "Consistency is useful when it helps the listener follow the feeling."
+      },
+      {
+        "kind": "concept",
+        "title": "Let the device serve the lyric",
+        "body": "The instructor recommends restraint and clarity. A line can become hard to follow when every phrase introduces a fresh elaborate comparison.",
+        "points": [
+          "Keep the images that communicate something useful.",
+          "Read the line aloud and notice where attention goes.",
+          "A plain statement can give an image room to land.",
+          "Treat restraint as a technique to try, not a ban on dense or experimental writing."
+        ],
+        "takeaway": "The goal is communication and connection, rather than displaying techniques."
+      },
+      {
+        "kind": "check",
+        "title": "Which example is a simile?",
+        "question": "Which line makes its figurative comparison explicit?",
+        "options": [
+          "The hallway is a river after school.",
+          "The hallway flows like a river after school."
+        ],
+        "answer": 1,
+        "explanation": "Both compare a hallway with a river. The second uses like, making it a simile. Simply containing like or as does not make every sentence a simile; there must be a comparison."
+      },
+      {
+        "kind": "recap",
+        "title": "Three devices, one purpose",
+        "body": "Listen to the effect of your choices. Sound repetition and comparison are tools for helping a listener enter the lyric.",
+        "points": [
+          "Alliteration: repeated initial consonant sounds.",
+          "Metaphor: one thing understood through another.",
+          "Simile: an explicit comparison, often using like or as.",
+          "Keep the images and sounds that support your intended effect."
+        ],
+        "takeaway": "Does this choice make the experience clearer, stronger, or more memorable?"
+      }
+    ]
+  },
+  {
+    "id": "third-person-last-verse",
+    "number": "08",
+    "title": "Writing in the Third Person & Last Verse Syndrome",
+    "subtitle": "Find narrative distance—and the verses that lead to an ending.",
+    "source": "Writing in the Third Person & Last Verse Syndrome transcript screenshots · selected excerpts from 00:00–07:38 · supplied November 29, 2026",
+    "slides": [
+      {
+        "kind": "concept",
+        "title": "Two tools for a difficult story",
+        "body": "This lesson pairs a change of narrator with a change in how you build the story.",
+        "points": [
+          "Third person: explore an experience through a character.",
+          "Last verse syndrome: consider whether the verse you wrote belongs near the end.",
+          "Neither tool requires telling the listener your personal history."
+        ],
+        "takeaway": "You can change the point of view or the starting point to find a way into the song."
+      },
+      {
+        "kind": "comparison",
+        "title": "From a personal statement to a character",
+        "before": "I wait outside until the hallway clears.",
+        "after": "Mara waits outside until the hallway clears.",
+        "body": "The observable action stays the same. Naming a character creates third-person distance. You can also use she, he, or they while keeping the perspective understandable.",
+        "takeaway": "Distance can make material easier to explore without reducing its emotional detail."
+      },
+      {
+        "kind": "concept",
+        "title": "Let the audience enter the story",
+        "body": "The instructor suggests that a character can help listeners connect through imagination rather than feel responsible for the songwriter’s private situation.",
+        "points": [
+          "Give the character actions, sensations, and circumstances.",
+          "Let listeners recognize experiences from their own lives.",
+          "You choose whether to explain the autobiographical background.",
+          "This is a storytelling option; first-person vulnerability can also be effective."
+        ],
+        "takeaway": "Choose the distance that serves the song and feels workable for you."
+      },
+      {
+        "kind": "concept",
+        "title": "Third person is not guaranteed anonymity",
+        "body": "The lesson cautions that listeners may still assume a song draws on your life, even when it follows a fictional character.",
+        "points": [
+          "Changing pronouns does not hide every identifying detail.",
+          "A character may combine invention with emotional experience.",
+          "You can keep the backstory private without promising that nobody will speculate."
+        ],
+        "takeaway": "Narrative distance offers room to write; it does not guarantee privacy."
+      },
+      {
+        "kind": "concept",
+        "title": "What if the verse you wrote is the ending?",
+        "body": "In this lesson, last verse syndrome describes getting stuck because your first written verse may already portray the story’s final emotional state.",
+        "points": [
+          "You wrote a result, retreat, departure, or realization.",
+          "Nothing after it feels like the right next event.",
+          "Try asking what led to this point."
+        ],
+        "takeaway": "The order in which you discover verses need not be their order in the finished song."
+      },
+      {
+        "kind": "comparison",
+        "title": "Write what came before",
+        "before": "Already written:\nMara leaves the porch light dark.\nHer suitcase waits beside the gate.",
+        "after": "A possible earlier moment:\nShe sets two plates before the knock.\nHis coat stays folded on the chair.",
+        "body": "The first scene can function as an ending. An earlier scene offers expectation and clues to a change. These original examples demonstrate ordering; they are not a continuation of the instructor’s song.",
+        "takeaway": "An earlier verse can make an existing ending feel earned."
+      },
+      {
+        "kind": "concept",
+        "title": "The course example: finding the missing lead-in",
+        "body": "The instructor describes writing a verse about Susie withdrawing, then getting stuck. Thinking backwards revealed the scenes that explain how she reached that point.",
+        "points": [
+          "The emotional state arrived on the page first.",
+          "Earlier scenes supplied pressure and context.",
+          "The original verse could then work as a destination."
+        ],
+        "takeaway": "Before discarding a stalled verse, test whether it belongs later."
+      },
+      {
+        "kind": "concept",
+        "title": "Rhyme should not pull the listener out",
+        "body": "The instructor also discusses an unmatched rhyme in the example song. She chose to keep it because a forced alternative would have been more distracting.",
+        "points": [
+          "Listen for the expectation set by the pattern.",
+          "Read or sing the whole section, rather than judging one word alone.",
+          "Try an alternative and notice what happens to meaning.",
+          "An omitted rhyme is a choice to evaluate, not an automatic mistake."
+        ],
+        "takeaway": "Keep the listener with the story rather than forcing a rhyme at any cost."
+      },
+      {
+        "kind": "check",
+        "title": "You have reached an emotional dead end",
+        "question": "You have written a convincing verse of someone shutting the world out, but cannot find what comes next. What does this lesson suggest trying?",
+        "options": [
+          "Write the earlier events that bring the character to this point.",
+          "Add another verse repeating the same state because the first verse must stay first."
+        ],
+        "answer": 0,
+        "explanation": "The existing verse may already be the destination. Working backwards can reveal the opening or middle that makes the story move."
+      },
+      {
+        "kind": "recap",
+        "title": "Change distance. Change direction.",
+        "body": "Use a character when it gives you room to tell the story. If a verse will not lead forward, test the scenes that could come before it.",
+        "points": [
+          "Third person can support emotional distance.",
+          "It does not guarantee anonymity.",
+          "A verse discovered first may belong last.",
+          "Natural meaning can matter more than completing every rhyme."
+        ],
+        "takeaway": "Whose story could carry this feeling—and what happened before this verse?"
+      }
+    ]
+  }
+]);
 if(typeof module!=='undefined'&&module.exports)module.exports=SongwritingLessons;
