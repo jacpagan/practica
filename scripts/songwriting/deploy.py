@@ -19,7 +19,7 @@ def ssm(command, timeout=600):
     raise TimeoutError(command_id)
 # Assert that only the authorized static assets enter the source archive.
 root=pathlib.Path('scripts/songwriting')
-expected={'index.html','workshop.css','lessons.js','lesson-view.js','lesson-app.js'}
+expected={'index.html','workshop.css','lessons.js','lesson-view.js','lesson-app.js','narration.js'}
 assert {p.name for p in (root/'site').iterdir()}==expected
 buffer=io.BytesIO()
 with tarfile.open(fileobj=buffer,mode='w:gz') as tar:

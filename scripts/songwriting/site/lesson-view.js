@@ -5,7 +5,7 @@ function showLessons(main){
  if(!lessonId){
   main.append(lead('Your songwriting lessons','Understand one idea at a time.',''+SongwritingLessons.length+' short slide decks based on your playbook and course materials. Read, compare examples, and move at your own pace.'));
   const overview=node('div','','lesson-grid');
-  for(const lesson of SongwritingLessons){const card=node('section','','lesson-card');card.append(node('div','LESSON '+lesson.number,'eyebrow'),node('h2',lesson.title),node('p',lesson.subtitle),node('span',lesson.slides.length+' slides · explanation, examples & a question','help'),button('Open lesson →',()=>{lessonId=lesson.id;slideIndex=0;render();},'primary'));overview.append(card);}main.append(overview);
+  for(const lesson of SongwritingLessons){const card=node('section','','lesson-card');card.append(node('div','LESSON '+lesson.number,'eyebrow'),node('h2',lesson.title),node('p',lesson.subtitle),node('span',lesson.slides.length+' slides · '+(lesson.id==='evidence'?'guided audio, examples & a question':'explanation, examples & a question'),'help'),button('Open lesson →',()=>{lessonId=lesson.id;slideIndex=0;render();},'primary'));overview.append(card);}main.append(overview);
   const note=node('p','Adapted from your course notes, practice workbook, playbook, supporting PDFs, and supplied transcript screenshots. The examples are newly written to explain the ideas. This is an independent learning companion, not an official course publication.','lesson-source');main.append(note);return;
  }
  const lesson=SongwritingLessons.find(l=>l.id===lessonId),slide=lesson.slides[slideIndex];
@@ -14,6 +14,7 @@ function showLessons(main){
  const top=node('div','','slide-top');top.append(node('span','LESSON '+lesson.number+' / '+lesson.title,'eyebrow'),node('span',(slideIndex+1)+' / '+lesson.slides.length,'slide-count'));deck.append(top);
  const progress=node('div','','slide-progress');progress.setAttribute('aria-hidden','true');const fill=node('span');fill.style.width=((slideIndex+1)/lesson.slides.length*100)+'%';progress.append(fill);deck.append(progress);
  const content=node('div','','slide-content');content.setAttribute('aria-live','polite');const title=node('h1',slide.title);title.tabIndex=-1;title.id='slideTitle';content.append(title);
+ renderNarration(content,lesson,slide);
  if(slide.body)content.append(node('p',slide.body,'slide-body'));
  if(slide.kind==='comparison'){const comparison=node('div','','slide-comparison');for(const [label,text]of [['One approach',slide.before],['Another approach',slide.after]]){const item=node('div','','comparison-card');item.append(node('span',label,'eyebrow'),node('p',text,'slide-example'));comparison.append(item);}content.append(comparison);}
  if(slide.items){const layers=node('div','','slide-layers');for(const [label,text]of slide.items){const item=node('div','','slide-layer');item.append(node('h2',label),node('p',text));layers.append(item);}content.append(layers);}
