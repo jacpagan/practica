@@ -100,5 +100,6 @@ jobs:
               if not existing:
                   change=aws('route53','change-resource-record-sets','--hosted-zone-id',zone['Id'],'--change-batch',json.dumps({'Comment':'Reuse existing EC2 for language tutor','Changes':[{'Action':'CREATE','ResourceRecordSet':desired}]}))
                   print('DNS change:',change['ChangeInfo']['Id'])
+                  subprocess.run(['aws','route53','wait','resource-record-sets-changed','--id',change['ChangeInfo']['Id']],check=True)
           ssm('bash /opt/language-tutor/releases/'+digest+'/deploy/aws/install.sh '+digest,timeout=1800)
           PY
