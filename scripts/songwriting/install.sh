@@ -57,7 +57,13 @@ server {
 NGINX
 nginx -t
 systemctl reload nginx
-curl -fsS --resolve songwriting.jpagan.com:443:127.0.0.1 https://songwriting.jpagan.com/ | grep -q 'Songwriting lessons'
+# nginx reload switches workers asynchronously. Require a valid certificate and content.
+ready=false
+for attempt in $(seq 1 20); do
+ if curl -fsS --max-time 10 --resolve songwriting.jpagan.com:443:127.0.0.1 https://songwriting.jpagan.com/ -o "$root/release-check.html" && grep -q 'Songwriting lessons' "$root/release-check.html"; then ready=true; break; fi
+ sleep 1
+done
+$ready
 for url in https://practica.jpagan.com/health https://quotespeak.jpagan.com/health/ https://jpagan.com; do curl -fsS --max-time 25 "$url" >/dev/null; done
 trap - ERR
 printf 'Songwriting deployed: https://songwriting.jpagan.com\n'
