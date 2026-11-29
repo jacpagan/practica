@@ -13,7 +13,7 @@ on:
         description: "Expected SHA256 of the gzipped source archive (deploy only)"
         required: false
       configure_dns:
-        description: "Point languages.jpagan.com at the existing instance (no new zone)"
+        description: "Point quotespeak.jpagan.com at the existing instance (no new zone)"
         type: boolean
         default: false
 permissions:
@@ -91,10 +91,10 @@ jobs:
               zones=aws('route53','list-hosted-zones-by-name','--dns-name','jpagan.com')['HostedZones']
               zone=next(z for z in zones if z['Name']=='jpagan.com.' and not z['Config']['PrivateZone'])
               records=aws('route53','list-resource-record-sets','--hosted-zone-id',zone['Id'])['ResourceRecordSets']
-              existing=[r for r in records if r['Name']=='languages.jpagan.com.']
+              existing=[r for r in records if r['Name']=='quotespeak.jpagan.com.']
               host=aws('ec2','describe-instances','--instance-ids',instance)['Reservations'][0]['Instances'][0]
               ip=host['PublicIpAddress']
-              desired={'Name':'languages.jpagan.com.','Type':'A','TTL':300,'ResourceRecords':[{'Value':ip}]}
+              desired={'Name':'quotespeak.jpagan.com.','Type':'A','TTL':300,'ResourceRecords':[{'Value':ip}]}
               if existing and existing != [desired]:
                   raise RuntimeError('Refusing to overwrite an existing languages DNS record with a different target')
               if not existing:
