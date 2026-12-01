@@ -27,6 +27,8 @@ test('drums opens a private filtered library and starts a tagged recording', asy
   await expect(page.getByRole('heading', { name: 'Drums' })).toBeVisible()
   await page.getByRole('button', { name: 'Record drums' }).click()
   await expect(page).toHaveURL(/\/record\?skill=Drums$/)
+  await page.getByRole('button', { name: 'Close', exact: true }).click()
+  await expect(page).toHaveURL(/\/drums$/)
 })
 
 test('drums requires sign-in', async ({ page }) => {

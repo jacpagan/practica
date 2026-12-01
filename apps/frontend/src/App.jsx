@@ -489,7 +489,8 @@ function AppContent() {
               setPendingChallengeToken('')
               setRouteChallengeToken('')
               setPendingUploadReturnRoute({ view: 'progress', sessionId: null, seriesName: '' })
-              goProgress()
+              if (pendingUploadReturnRoute.view === 'drums') openDrums()
+              else goProgress()
             }}
             onComplete={handleProofUploadComplete}
           />
