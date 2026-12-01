@@ -124,7 +124,9 @@ def main():
                 '--deploy-hook', 'nginx -t && systemctl reload nginx')
             write_config(True)
             for path in ('/', '/spanish/', '/french/', '/health.json'):
-                run('curl', '-fsS', '--max-time', '20', '--resolve', f'{DOMAIN}:443:127.0.0.1',
+                # nginx reload returns before every worker adopts the new certificate.
+                run('curl', '-fsS', '--max-time', '20', '--retry', '5', '--retry-delay', '2',
+                    '--retry-all-errors', '--retry-max-time', '20', '--resolve', f'{DOMAIN}:443:127.0.0.1',
                     f'https://{DOMAIN}{path}', '-o', '/dev/null')
             print(f'Verified HTTPS: https://{DOMAIN}/ source {SOURCE}', flush=True)
 
