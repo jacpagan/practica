@@ -192,7 +192,7 @@ function SessionDetail({
   }, [session?.created_at, session?.id, session?.recorded_at, sessions])
   const returnRouteView = String(returnRoute?.view || '').trim()
   const returnsToSkill = returnRouteView === 'skill' && String(returnRoute?.seriesName || '').trim().length > 0
-  const backLabel = returnsToSkill ? 'Back to skill' : 'Back to progress'
+  const backLabel = returnRouteView === 'drums' ? 'Back to drums' : returnsToSkill ? 'Back to skill' : 'Back to progress'
   const playbackSources = useMemo(() => sessionVideoSources(session, session?.local_preview_url || ''), [session])
   const {
     cancelEditing,

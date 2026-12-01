@@ -34,6 +34,7 @@ import BrandLogo from './components/BrandLogo'
 // Inline header create buttons to avoid any chance of circular init
 const SessionDetail = React.lazy(() => import('./components/SessionDetail'))
 const VideoLibrary = React.lazy(() => import('./components/VideoLibrary'))
+const DrumLibrary = React.lazy(() => import('./components/DrumLibrary'))
 const SkillView = React.lazy(() => import('./components/SkillView'))
 const InternalMetrics = React.lazy(() => import('./components/InternalMetrics'))
 const JournalView = React.lazy(() => import('./components/JournalView'))
@@ -253,8 +254,8 @@ function AppContent() {
 
   const handleProofUploadComplete = useCallback(async (session) => {
     await registerChallengeResponse(session)
-    handleUploadComplete(session)
-  }, [handleUploadComplete, registerChallengeResponse])
+    handleUploadComplete(session, pendingUploadReturnRoute.view === 'drums' ? pendingUploadReturnRoute : undefined)
+  }, [handleUploadComplete, pendingUploadReturnRoute, registerChallengeResponse])
 
   useViewDataRefresh({
     loadSessions,
@@ -305,6 +306,11 @@ function AppContent() {
       item.id === sessionData.id ? { ...item, ...sessionData } : item
     )))
   }, [setSessions])
+  const openDrums = () => navigate({ view: 'drums', sessionId: null })
+  const recordDrums = () => startRecord({
+    skillName: 'Drums',
+    returnRoute: { view: 'drums', sessionId: null },
+  })
   const isImmersiveMobileView = view === 'record' || view === 'detail'
 
   if (loading) {
@@ -364,7 +370,9 @@ function AppContent() {
           <div className="flex items-center gap-2 sm:gap-3">
             <button
               onClick={() => {
-                if (view === 'skill' && routeSeriesName) {
+                if (view === 'drums') {
+                  recordDrums()
+                } else if (view === 'skill' && routeSeriesName) {
                   startRecord({
                     skillName: routeSeriesName,
                     returnRoute: { view: 'skill', sessionId: null, seriesName: routeSeriesName },
@@ -418,7 +426,18 @@ function AppContent() {
         )}
 
         {(view === 'progress' || view === 'archive' || view === 'journal') && (
-          <VideoLibrary sessions={sessions} loading={sessionsLoading} onRecord={openGlobalRecorder} onOpenSession={openSession} highlightSession={justUploadedSession} />
+          <VideoLibrary sessions={sessions} loading={sessionsLoading} onRecord={openGlobalRecorder} onOpenSession={openSession} highlightSession={justUploadedSession} onOpenDrums={openDrums} />
+        )}
+
+        {view === 'drums' && (
+          <DrumLibrary
+            sessions={sessions}
+            loading={sessionsLoading}
+            onRecord={recordDrums}
+            highlightSession={justUploadedSession}
+            onBack={goProgress}
+            onOpenSession={(session) => openSession(session, { view: 'drums', sessionId: null })}
+          />
         )}
 
         {view === 'skill' && (
@@ -470,7 +489,8 @@ function AppContent() {
               setPendingChallengeToken('')
               setRouteChallengeToken('')
               setPendingUploadReturnRoute({ view: 'progress', sessionId: null, seriesName: '' })
-              goProgress()
+              if (pendingUploadReturnRoute.view === 'drums') openDrums()
+              else goProgress()
             }}
             onComplete={handleProofUploadComplete}
           />
@@ -499,7 +519,7 @@ function AppContent() {
         <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white/95 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:hidden" aria-label="Primary">
           <div className="mx-auto flex max-w-sm justify-around">
             <button type="button" onClick={goProgress} className="text-sm font-semibold text-gray-950">Videos</button>
-            <button type="button" onClick={openGlobalRecorder} className="text-sm text-gray-950">Record</button>
+            <button type="button" onClick={view === 'drums' ? recordDrums : openGlobalRecorder} className="text-sm text-gray-950">Record</button>
           </div>
         </nav>
       ) : null}
