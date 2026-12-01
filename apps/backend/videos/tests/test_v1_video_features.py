@@ -10,7 +10,7 @@ from django.test import override_settings
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from videos.models import ProductEventLog, Profile, Session, SessionAsset, SessionProofResult, VideoFeedback
+from videos.models import ProductEventLog, Profile, Session, SessionAsset, SessionProofResult, Tag, VideoFeedback
 from videos.services.media_pipeline import _create_job_settings, sync_mediaconvert_session
 
 
@@ -36,6 +36,7 @@ class V1VideoFeaturesTests(APITestCase):
 
     def test_sessions_list_returns_only_authenticated_owner_items(self):
         own_session = self._create_session(user=self.owner, title='Owner session')
+        own_session.tags.add(Tag.objects.create(name='Drums'))
         self._create_session(user=self.viewer, title='Viewer session')
         self.client.force_authenticate(user=self.owner)
 
@@ -46,6 +47,7 @@ class V1VideoFeaturesTests(APITestCase):
         self.assertEqual(len(payload), 1)
         self.assertEqual(payload[0]['id'], own_session.id)
         self.assertTrue(payload[0]['can_edit'])
+        self.assertEqual(payload[0]['tag_names'], ['Drums'])
 
     def test_sessions_list_includes_poster_image_url_when_thumb_asset_exists(self):
         session = self._create_session(user=self.owner, title='Poster session')

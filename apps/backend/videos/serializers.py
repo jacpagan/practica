@@ -494,6 +494,13 @@ class SessionListSerializer(serializers.ModelSerializer):
 
 
 
+class OwnerSessionListSerializer(SessionListSerializer):
+    tag_names = serializers.SlugRelatedField(source='tags', slug_field='name', many=True, read_only=True)
+
+    class Meta(SessionListSerializer.Meta):
+        fields = [*SessionListSerializer.Meta.fields, 'tag_names']
+
+
 class PublicSessionSerializer(serializers.ModelSerializer):
     video_file = SafeFileField()
     assets = SessionAssetSerializer(many=True, read_only=True)

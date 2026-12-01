@@ -16,7 +16,7 @@ from videos.media.services import maybe_refresh_session_processing, normalized_c
 from videos.media.uploads import attach_tags_to_session, parse_tag_names
 from videos.models import Chapter, Exercise, ReviewLink, ReviewRequest, ReviewRequestEvent, Session, SessionAsset, SessionLastSeen, SessionProofResult, SkillShareLink, Tag, VideoFeedback
 from videos.services.ml_training import build_dataset_snapshot, normalize_label, normalize_source, record_session_suggestion_feedback, suggest_session_thread
-from videos.serializers import ChapterSerializer, ReviewLinkSerializer, ReviewVideoFeedbackSerializer, SessionListSerializer, SessionProofResultSerializer, SessionSerializer, SkillShareLinkSerializer
+from videos.serializers import ChapterSerializer, ReviewLinkSerializer, ReviewVideoFeedbackSerializer, OwnerSessionListSerializer, SessionProofResultSerializer, SessionSerializer, SkillShareLinkSerializer
 from videos.services.feedback_video_processing import prepare_feedback_video_upload
 from videos.telemetry import record_product_event
 from videos.video_uploads import is_allowed_video_upload
@@ -113,7 +113,7 @@ class SessionViewSet(SessionMediaActionsMixin, viewsets.ModelViewSet):
 
     def get_serializer_class(self):
         if self.action == 'list':
-            return SessionListSerializer
+            return OwnerSessionListSerializer
         return SessionSerializer
 
     def list(self, request, *args, **kwargs):

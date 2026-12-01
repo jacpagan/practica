@@ -13,6 +13,7 @@ export const parseRoute = (pathname, search = '') => {
   if (proofShareMatch) return { view: 'sharedProof', sessionId: null, shareToken: decodeURIComponent(proofShareMatch[1]) }
   const skillShareMatch = pathname.match(/^\/s\/([^/]+)$/)
   if (skillShareMatch) return { view: 'sharedSkill', sessionId: null, shareToken: decodeURIComponent(skillShareMatch[1]) }
+  if (pathname === '/drums' || pathname === '/drums/') return { view: 'drums', sessionId: null }
   if (pathname === '/privacy') return { view: 'privacy', sessionId: null }
   if (pathname === '/journal') return { view: 'journal', sessionId: null }
   if (pathname === '/internal/metrics') return { view: 'internalMetrics', sessionId: null }
@@ -31,6 +32,7 @@ export const parseRoute = (pathname, search = '') => {
 export const routePath = ({ view, sessionId, seriesName, date, shareToken, challengeToken }) => {
   if (view === 'sharedProof' && shareToken) return `/r/${encodeURIComponent(shareToken)}`
   if (view === 'sharedSkill' && shareToken) return `/s/${encodeURIComponent(shareToken)}`
+  if (view === 'drums') return '/drums'
   if (view === 'privacy') return '/privacy'
   if (view === 'journal') return '/journal'
   if (view === 'internalMetrics') return '/internal/metrics'

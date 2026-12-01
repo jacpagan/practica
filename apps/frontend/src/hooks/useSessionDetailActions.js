@@ -45,9 +45,8 @@ export const useSessionDetailActions = ({
     setJustUploadedSession?.(null)
   }, [detailReturnRoute, navigate, setJustUploadedSession, setJustUploadedSessionId, setSelectedSession])
 
-  const handleUploadComplete = useCallback((session) => {
+  const handleUploadComplete = useCallback((session, nextReturnRoute = buildProofReturnRoute()) => {
     calendarMonthCacheRef.current.clear()
-    const nextReturnRoute = buildProofReturnRoute()
     setSessions((current) => [session, ...current.filter((item) => item.id !== session.id)])
     setSelectedSession(null)
     setDetailReturnRoute(nextReturnRoute)
