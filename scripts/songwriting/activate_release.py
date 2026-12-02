@@ -47,7 +47,7 @@ with tempfile.NamedTemporaryFile(suffix='.tar.gz') as download:
             target.chmod(0o644)
             count += 1
     assert count >= 270, 'Incomplete source archive'
-assert 'iphone-audio-1' in (release / 'index.html').read_text()
+assert 'card-audio.js' in (release / 'index.html').read_text()
 assert len(list((release / 'audio').glob('*.mp3'))) >= 259
 next_link = root / ('next-' + sha)
 next_link.symlink_to(release)
