@@ -21,4 +21,4 @@ jobs:
       - name: Deploy static lessons to existing host
         env:
           INSTANCE_ID: ${{ secrets.INSTANCE_ID }}
-        run: python3 scripts/songwriting/deploy.py
+        run: python3 scripts/songwriting/update.py
