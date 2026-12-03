@@ -1,5 +1,8 @@
 name: Textiles custom domain
-on: workflow_dispatch
+on:
+  push:
+    branches: [codex/textiles-dns]
+    paths: [.github/workflows/textiles-dns.yml]
 permissions:
   id-token: write
   contents: read
