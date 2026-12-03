@@ -1,0 +1,41 @@
+name: Textiles custom domain
+on: workflow_dispatch
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  dns:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: aws-actions/configure-aws-credentials@8df5847569e6427dd6c4fb1cf565c83acfa8afa7
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - name: Add textiles records
+        run: |
+          python3 - <<'PY'
+          import json, subprocess
+          def aws(*args):
+              return json.loads(subprocess.check_output(['aws','route53',*args,'--output','json']))
+          zones = aws('list-hosted-zones-by-name','--dns-name','jpagan.com')['HostedZones']
+          zone, = [z['Id'] for z in zones if z['Name'] == 'jpagan.com.' and not z['Config']['PrivateZone']]
+          records = [
+              ('textiles.jpagan.com.', 'CNAME', 'custom-domains.chatgpt.site.'),
+              ('_openai-site-verification.textiles.jpagan.com.', 'TXT', '"openai-site-verification=QZkJ9_yCAJ7nfBl2v0v_tKWDUJzWC2O6Sv62ZYLrvcQ"'),
+              ('_cf-custom-hostname.textiles.jpagan.com.', 'TXT', '"3368c152-376e-423e-9349-80d41f271beb"'),
+          ]
+          existing = aws('list-resource-record-sets','--hosted-zone-id',zone)['ResourceRecordSets']
+          changes = []
+          for name, kind, value in records:
+              matches = [r for r in existing if r['Name'] == name]
+              desired = {'Name':name,'Type':kind,'TTL':300,'ResourceRecords':[{'Value':value}]}
+              if matches:
+                  if len(matches) != 1 or any(matches[0].get(k) != desired[k] for k in ('Type','ResourceRecords')):
+                      raise SystemExit(f'Conflicting record: {name}')
+                  continue
+              changes.append({'Action':'CREATE','ResourceRecordSet':desired})
+          if changes:
+              result = aws('change-resource-record-sets','--hosted-zone-id',zone,'--change-batch',json.dumps({'Changes':changes}))
+              subprocess.run(['aws','route53','wait','resource-record-sets-changed','--id',result['ChangeInfo']['Id']],check=True)
+          PY
