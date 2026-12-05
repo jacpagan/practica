@@ -18,7 +18,7 @@ def ssm(command,timeout=1800):
   if result['Status'] in ['Failed','Cancelled','TimedOut']:raise RuntimeError(result.get('StandardErrorContent','')+result.get('StandardOutputContent',''))
  raise TimeoutError(cid)
 if operation=='inspect':
- ssm("df -m /; free -m; docker --version; docker compose version; nginx -t; curl -fsS --max-time 15 https://puertorico.jpagan.com/health.json; curl -fsS --max-time 15 https://quotespeak.jpagan.com/health/")
+ ssm("df -m /; free -m; docker --version; docker compose version; nginx -t; docker ps --filter publish=8137 --format '{{.ID}} {{.Names}} {{.Status}}'; cid=$(docker ps -q --filter publish=8137 | head -1); if [ -n \"$cid\" ]; then docker logs --tail 120 \"$cid\" 2>&1; fi; curl -fsS --max-time 15 https://puertorico.jpagan.com/health.json; curl -fsS --max-time 15 https://quotespeak.jpagan.com/health/")
 else:
  assert re.fullmatch(r'[0-9a-f]{64}',digest)
  password_hash=''
