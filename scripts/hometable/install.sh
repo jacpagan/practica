@@ -42,15 +42,15 @@ NGINX
  nginx -t;systemctl reload nginx;certbot certonly --webroot -w /var/www/hometable-acme --cert-name "$domain" -d "$domain" --non-interactive --keep-until-expiring
  rm -f "$bootstrap";write_config;echo "HTTPS upload prepared for $domain"
 elif [[ "$operation" == activate ]];then
- archive="$root/__upload__/$sha.tgz";envfile="$root/__upload__/$sha.env";[[ -f "$archive" && -f "$envfile" ]];chmod 600 "$envfile"
+ archive="$root/__upload__/$sha.tgz";[[ -f "$archive" && -f "$root/.env" ]]
  actual=$(sha256sum "$archive"|cut -d' ' -f1);[[ "$actual" == "$sha" ]]
  install -d -m 755 "$release";tar -xzf "$archive" -C "$release";[[ -f "$release/docker-compose.yml" && -f "$release/manage.py" ]]
- cp "$envfile" "$root/.env";chmod 600 "$root/.env";ln -sfn "$release" "$root/current.new";mv -Tf "$root/current.new" "$root/current";changed=1
+ ln -sfn "$release" "$root/current.new";mv -Tf "$root/current.new" "$root/current";changed=1
  cd "$root/current";docker compose --env-file "$root/.env" build;docker compose --env-file "$root/.env" up -d --remove-orphans
  write_config
  for _ in {1..30};do curl -fsS --max-time 5 http://127.0.0.1:8137/accounts/login/ >/dev/null&&break;sleep 2;done
  curl -fsS --max-time 10 --resolve "$domain:443:127.0.0.1" "https://$domain/accounts/login/" >/dev/null
  curl -fsS --max-time 15 https://puertorico.jpagan.com/health.json >/dev/null;curl -fsS --max-time 15 https://quotespeak.jpagan.com/health/ >/dev/null
- rm -f "$root/upload.htpasswd" "$archive" "$envfile";printf '%s\n' "$sha" > "$root/deployed-sha";echo "HomeTable deployed: https://$domain/"
+ rm -f "$root/upload.htpasswd" "$archive";printf '%s\n' "$sha" > "$root/deployed-sha";echo "HomeTable deployed: https://$domain/"
 else exit 2;fi
 success=1
