@@ -1,5 +1,5 @@
 name: HomeTable Shared Host
-run-name: "HomeTable • ${{ inputs.operation }} • ${{ inputs.source_sha256 }}"
+run-name: "Family Tree • ${{ inputs.operation }} • ${{ inputs.source_sha256 }}"
 on:
   workflow_dispatch:
     inputs:
@@ -28,10 +28,10 @@ jobs:
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: ${{ secrets.AWS_REGION }}
-      - name: Operate only HomeTable
+      - name: Operate only Family Tree
         env:
           INSTANCE_ID: ${{ secrets.INSTANCE_ID }}
-          UPLOAD_TOKEN: ${{ secrets.HOMETABLE_UPLOAD_TOKEN }}
+          UPLOAD_TOKEN: ${{ secrets.FAMILYTREE_UPLOAD_TOKEN }}
           OPERATION: ${{ inputs.operation }}
           EXPECTED_SHA: ${{ inputs.source_sha256 }}
-        run: python3 scripts/hometable/runner.py
+        run: python3 scripts/familytree/runner.py
