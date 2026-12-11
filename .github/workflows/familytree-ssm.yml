@@ -1,0 +1,37 @@
+name: Family Tree Shared Host
+run-name: "Family Tree • ${{ inputs.operation }} • ${{ inputs.source_sha256 }}"
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: "Prepare HTTPS upload or activate verified static source"
+        type: choice
+        options: [inspect, prepare, activate]
+        default: inspect
+        required: true
+      source_sha256:
+        description: "Expected SHA256 of the static-site archive"
+        required: false
+permissions:
+  id-token: write
+  contents: read
+concurrency:
+  group: puerto-rico-shared-host
+  cancel-in-progress: false
+jobs:
+  shared-host:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - uses: aws-actions/configure-aws-credentials@8df5847569e6427dd6c4fb1cf565c83acfa8afa7
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - name: Operate only Family Tree
+        env:
+          INSTANCE_ID: ${{ secrets.INSTANCE_ID }}
+          UPLOAD_TOKEN: ${{ secrets.FAMILYTREE_UPLOAD_TOKEN }}
+          OPERATION: ${{ inputs.operation }}
+          EXPECTED_SHA: ${{ inputs.source_sha256 }}
+        run: python3 scripts/familytree/runner.py
