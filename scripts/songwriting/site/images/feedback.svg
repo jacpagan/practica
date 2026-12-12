@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 460" role="img" aria-labelledby="title desc">
+  <title id="title">Feedback on a lyric sheet</title>
+  <desc id="desc">A lyric page beside a speech bubble, check mark, and musical waveform.</desc>
+  <rect width="720" height="460" rx="36" fill="#ede9fe"/>
+  <rect x="112" y="58" width="330" height="344" rx="24" fill="#fff" stroke="#312e81" stroke-width="10"/>
+  <path d="M170 132h212M170 184h164M170 236h212M170 288h142" fill="none" stroke="#7c3aed" stroke-width="16" stroke-linecap="round"/>
+  <path d="M170 344l31 31 66-78" fill="none" stroke="#15803d" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M405 94h192a32 32 0 0 1 32 32v104a32 32 0 0 1-32 32h-72l-54 48 12-48h-78a32 32 0 0 1-32-32V126a32 32 0 0 1 32-32Z" fill="#312e81"/>
+  <path d="M420 180h25l16-38 25 74 24-86 24 76 19-52 17 26h34" fill="none" stroke="#d9f99d" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

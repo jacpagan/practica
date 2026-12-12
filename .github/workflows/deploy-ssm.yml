@@ -11,6 +11,8 @@ on:
       - 'docs/**'
       - '*.md'
       - 'AGENTS.md'
+      - 'scripts/songwriting/**'
+      - '.github/workflows/songwriting-static.yml'
   workflow_dispatch:
     inputs:
       ref:
