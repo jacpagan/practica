@@ -46,9 +46,9 @@ with tempfile.NamedTemporaryFile(suffix='.tar.gz') as download:
             target.write_bytes(archive.extractfile(member).read())
             target.chmod(0o644)
             count += 1
-    assert count >= 270, 'Incomplete source archive'
+    assert count >= 291, 'Incomplete source archive'
 assert 'card-audio.js' in (release / 'index.html').read_text()
-assert len(list((release / 'audio').glob('*.mp3'))) >= 259
+assert len(list((release / 'audio').glob('*.mp3'))) >= 271
 next_link = root / ('next-' + sha)
 next_link.symlink_to(release)
 os.replace(next_link, current)
