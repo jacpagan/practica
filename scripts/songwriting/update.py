@@ -27,7 +27,7 @@ def aws(*args):
 instance = os.environ['INSTANCE_ID']
 response = aws('ssm', 'send-command', '--instance-ids', instance, '--document-name', 'AWS-RunShellScript',
                '--timeout-seconds', '600', '--parameters', json.dumps({'commands': [command]}),
-               '--comment', 'Songwriting static audio and iPhone gestures update')
+               '--comment', 'Songwriting weekly curriculum update')
 command_id = response['Command']['CommandId']
 for _ in range(120):
     time.sleep(5)
