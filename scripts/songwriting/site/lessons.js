@@ -345,6 +345,104 @@ SongwritingLessons.push(...[
         "takeaway": "Whose story could carry this feeling—and what happened before this verse?"
       }
     ]
+  },
+  {
+    "id": "feedback-guide",
+    "number": "09",
+    "title": "A Quick Guide to Feedback",
+    "subtitle": "Assess your own songs—and help another writer move forward.",
+    "source": "I AM A SONGWRITER · A Quick Guide to Feedback v3 · adapted from text supplied December 12, 2026",
+    "slides": [
+      {
+        "kind": "concept",
+        "title": "Feedback begins with intention",
+        "body": "Before deciding whether a song works, ask why it exists. A practice piece, a private gift, a live singalong, and a commercial release may need different things.",
+        "points": [
+          "Can you describe the song’s central idea in one sentence?",
+          "Can a listener understand its message without an explanation?",
+          "Is it written for a person, audience, event, recording, or performance?"
+        ],
+        "takeaway": "Judge the song against what it is trying to do."
+      },
+      {
+        "kind": "comparison",
+        "title": "Move from a verdict to an observation",
+        "before": "The chorus does not work.",
+        "after": "The chorus repeats the verse’s idea.\nA shorter phrase might give it a clearer center.",
+        "body": "The second response names what the listener noticed, the effect it had, and one possible experiment. The writer can now decide whether that change serves the song.",
+        "takeaway": "Helpful feedback explains why."
+      },
+      {
+        "kind": "concept",
+        "title": "Check what each section contributes",
+        "body": "A song does not need one standard structure, but every section should earn its place. Listen for movement, contrast, and a memorable center.",
+        "points": [
+          "Do the verses develop the idea, scene, or story?",
+          "Does the chorus, refrain, or repeated phrase feel memorable?",
+          "Do rhyme and repetition strengthen meaning rather than distract from it?",
+          "Is the song a clear storyline, a focused snapshot, or intentionally something else?"
+        ],
+        "takeaway": "Ask what changes when the song moves to its next section."
+      },
+      {
+        "kind": "concept",
+        "title": "Use the course tools as lenses, not rules",
+        "body": "Look for evidence of emotion, an interesting angle, and deliberate choices about what to reveal. Then ask whether those tools actually fit this song.",
+        "points": [
+          "Does the lyric show actions or details that let us feel something?",
+          "Could withholding a fact create discovery—or would clarity be stronger?",
+          "Is the angle more specific than the broad subject?",
+          "Would more detail or less detail make the experience more powerful?"
+        ],
+        "takeaway": "A songwriter may choose not to use a technique. The choice still deserves thought."
+      },
+      {
+        "kind": "concept",
+        "title": "Edit for clarity, consistency, and pace",
+        "body": "Editing is not only cutting. It is checking whether the language, structure, and length support the listener’s experience.",
+        "points": [
+          "Does the song feel too long, too short, or comfortably complete?",
+          "Are point of view, tense, and style consistent where they need to be?",
+          "Do line lengths and stresses fit the music?",
+          "Are clichés, contradictions, or borrowed ideas weakening the writer’s own voice?"
+        ],
+        "takeaway": "Test one change at a time and listen to what improves."
+      },
+      {
+        "kind": "layers",
+        "title": "Consider the audience without surrendering the song",
+        "items": [
+          ["Impact", "Could a line be offensive, contradictory, or controversial for the intended audience?"],
+          ["Choice", "Is that effect accidental, or is the songwriter deliberately testing a boundary?"],
+          ["Decision", "What would be gained or lost by revising it?"]
+        ],
+        "body": "Feedback can identify a likely audience response without pretending that every listener will react in the same way.",
+        "takeaway": "Describe the possible impact; let the writer make the artistic decision."
+      },
+      {
+        "kind": "check",
+        "title": "Which response is more useful?",
+        "question": "A verse feels repetitive. Which comment gives the writer something concrete to consider?",
+        "options": [
+          "I got bored in the second verse.",
+          "The second verse repeats the same situation; a new action or consequence could move the song forward."
+        ],
+        "answer": 1,
+        "explanation": "The second comment still reports an honest reaction, but connects it to a specific pattern and a possible revision. The writer remains free to disagree."
+      },
+      {
+        "kind": "recap",
+        "title": "Give feedback you would want to receive",
+        "body": "Begin with the song’s intention, name what you noticed, explain its effect, and offer a question or experiment. Receive criticism graciously, while staying ready to explain your choices.",
+        "points": [
+          "Notice what is already working.",
+          "Support opinions with reasons.",
+          "Separate personal taste from the song’s intention.",
+          "Disagreement is allowed; curiosity keeps it useful."
+        ],
+        "takeaway": "What is this song trying to do—and which choice most helps or hinders that intention?"
+      }
+    ]
   }
 ]);
 if(typeof module!=='undefined'&&module.exports)module.exports=SongwritingLessons;
