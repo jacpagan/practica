@@ -132,7 +132,7 @@ jobs:
           import json
           with open('/tmp/health.json', encoding='utf-8') as response:
               payload = json.load(response)
-          if payload.get('status') != 'ok':
+          if payload.get('status') != 'healthy':
               raise SystemExit('Unexpected health response')
           print('Cognitive Observatory is healthy over HTTPS')
           PY
