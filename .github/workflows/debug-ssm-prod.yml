@@ -1,63 +1,138 @@
-name: Debug Prod via SSM
-
+name: Cognitive Observatory Shared Host
+run-name: "Cognitive Observatory • ${{ inputs.operation }}"
 on:
   workflow_dispatch:
     inputs:
-      command:
-        description: "Shell command to run on production instance"
+      operation:
+        description: "Audit the host, or publish DNS and HTTPS routing"
         required: true
-        default: "hostname && pwd && ls -la /opt/practica | tail -n 20"
-
+        default: audit
+        type: choice
+        options: [audit, publish]
+permissions:
+  id-token: write
+  contents: read
+concurrency:
+  group: cognitive-observatory-shared-host
+  cancel-in-progress: false
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
-
 jobs:
-  debug:
+  shared-host:
     runs-on: ubuntu-latest
     environment: production
-    permissions:
-      id-token: write
-      contents: read
     steps:
       - name: Configure AWS credentials (OIDC)
         uses: aws-actions/configure-aws-credentials@8df5847569e6427dd6c4fb1cf565c83acfa8afa7 # v6.0.0
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: ${{ secrets.AWS_REGION }}
-
-      - name: Send SSM command
-        id: send
+      - name: Audit target without changes
+        if: inputs.operation == 'audit'
         env:
           INSTANCE_ID: ${{ secrets.INSTANCE_ID }}
-          COMMAND: ${{ github.event.inputs.command }}
         run: |
-          ESCAPED=$(printf '%s' "$COMMAND" | sed 's/\\/\\\\/g; s/"/\\"/g')
-          PARAMS="{\"commands\":[\"$ESCAPED\"]}"
-          CMD_ID=$(aws ssm send-command \
-            --instance-ids "$INSTANCE_ID" \
-            --document-name "AWS-RunShellScript" \
-            --comment "Practica prod debug" \
-            --timeout-seconds 600 \
-            --parameters "$PARAMS" \
-            --query "Command.CommandId" --output text)
-          echo "command_id=$CMD_ID" >> "$GITHUB_OUTPUT"
-
-      - name: Wait and print output
+          set -euo pipefail
+          aws ec2 describe-instances --instance-ids "$INSTANCE_ID" --query 'Reservations[0].Instances[0].{id:InstanceId,state:State.Name,ip:PublicIpAddress}'
+          aws route53 list-hosted-zones-by-name --dns-name jpagan.com --query 'HostedZones[?Name==`jpagan.com.` && Config.PrivateZone==`false`].{id:Id,name:Name}'
+      - name: Publish DNS and HTTPS route
+        if: inputs.operation == 'publish'
         env:
           INSTANCE_ID: ${{ secrets.INSTANCE_ID }}
-          CMD_ID: ${{ steps.send.outputs.command_id }}
         run: |
-          STATUS="Pending"
-          for _ in $(seq 1 120); do
-            STATUS=$(aws ssm get-command-invocation --command-id "$CMD_ID" --instance-id "$INSTANCE_ID" --query 'Status' --output text 2>/dev/null || echo "Pending")
-            echo "SSM status: $STATUS"
-            if [ "$STATUS" = "Success" ]; then
-              break
-            fi
-            if [ "$STATUS" = "Cancelled" ] || [ "$STATUS" = "Failed" ] || [ "$STATUS" = "TimedOut" ]; then
-              aws ssm get-command-invocation --command-id "$CMD_ID" --instance-id "$INSTANCE_ID" --output text || true
-              exit 1
-            fi
-            sleep 2
-          done
-          aws ssm get-command-invocation --command-id "$CMD_ID" --instance-id "$INSTANCE_ID" --query 'StandardOutputContent' --output text
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, subprocess, time
+          domain = 'emotions.jpagan.com'
+          instance_id = os.environ['INSTANCE_ID']
+
+          def aws(*args):
+              result = subprocess.run(['aws', *args, '--output', 'json'], capture_output=True, text=True)
+              if result.returncode:
+                  raise RuntimeError(result.stderr or result.stdout)
+              return json.loads(result.stdout)
+
+          def ssm(command, timeout=600):
+              response = aws('ssm', 'send-command', '--instance-ids', instance_id,
+                  '--document-name', 'AWS-RunShellScript', '--timeout-seconds', str(timeout),
+                  '--parameters', json.dumps({'commands': [command]}),
+                  '--comment', 'Cognitive Observatory shared-host publish')
+              command_id = response['Command']['CommandId']
+              for _ in range(max(1, timeout // 3)):
+                  time.sleep(3)
+                  try:
+                      result = aws('ssm', 'get-command-invocation', '--command-id', command_id,
+                          '--instance-id', instance_id)
+                  except RuntimeError:
+                      continue
+                  if result['Status'] == 'Success':
+                      print(result.get('StandardOutputContent', ''))
+                      return
+                  if result['Status'] in {'Failed', 'Cancelled', 'TimedOut'}:
+                      raise RuntimeError(result.get('StandardErrorContent', '') + result.get('StandardOutputContent', ''))
+              raise TimeoutError(command_id)
+
+          instance = aws('ec2', 'describe-instances', '--instance-ids', instance_id)['Reservations'][0]['Instances'][0]
+          if instance['State']['Name'] != 'running':
+              raise RuntimeError('Existing shared instance is not running')
+          ip = instance['PublicIpAddress']
+          zones = aws('route53', 'list-hosted-zones-by-name', '--dns-name', 'jpagan.com')['HostedZones']
+          zone = next(z for z in zones if z['Name'] == 'jpagan.com.' and not z['Config']['PrivateZone'])
+          records = aws('route53', 'list-resource-record-sets', '--hosted-zone-id', zone['Id'])['ResourceRecordSets']
+          existing = [r for r in records if r['Name'] == domain + '.']
+          desired = {'Name': domain + '.', 'Type': 'A', 'TTL': 300, 'ResourceRecords': [{'Value': ip}]}
+          if existing and existing != [desired]:
+              raise RuntimeError('Refusing to overwrite an existing emotions.jpagan.com record')
+          if not existing:
+              change = aws('route53', 'change-resource-record-sets', '--hosted-zone-id', zone['Id'],
+                  '--change-batch', json.dumps({'Comment': 'Reuse existing EC2 for Cognitive Observatory',
+                  'Changes': [{'Action': 'CREATE', 'ResourceRecordSet': desired}]}))
+              subprocess.run(['aws', 'route53', 'wait', 'resource-record-sets-changed',
+                  '--id', change['ChangeInfo']['Id']], check=True)
+
+          config = r'''server {
+              listen 80;
+              listen [::]:80;
+              server_name emotions.jpagan.com;
+              client_max_body_size 30m;
+              add_header Referrer-Policy "same-origin" always;
+              add_header X-Content-Type-Options "nosniff" always;
+              add_header Permissions-Policy "microphone=(self)" always;
+              location / {
+                  proxy_pass http://127.0.0.1:8010;
+                  proxy_set_header Host $host;
+                  proxy_set_header X-Real-IP $remote_addr;
+                  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+                  proxy_set_header X-Forwarded-Proto $scheme;
+                  proxy_read_timeout 300s;
+                  proxy_send_timeout 300s;
+              }
+          }
+          '''
+          install = f'''set -euo pipefail
+          test "$(curl -sS -o /dev/null -w '%{{http_code}}' -H 'Host: emotions.jpagan.com' -H 'X-Forwarded-Proto: https' http://127.0.0.1:8010/health/)" = "200"
+          cat > /etc/nginx/sites-available/emotions.jpagan.com <<'NGINX'
+          {config}NGINX
+          ln -sfn /etc/nginx/sites-available/emotions.jpagan.com /etc/nginx/sites-enabled/emotions.jpagan.com
+          nginx -t
+          systemctl reload nginx
+          certbot --nginx -d emotions.jpagan.com --non-interactive --agree-tos --redirect
+          nginx -t
+          systemctl reload nginx
+          curl --fail --silent --show-error --retry 12 --retry-delay 5 https://emotions.jpagan.com/health/
+          '''
+          ssm(install, timeout=1200)
+          PY
+      - name: Verify public endpoint
+        if: inputs.operation == 'publish'
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --retry 12 --retry-delay 5 https://emotions.jpagan.com/health/ > /tmp/health.json
+          python3 - <<'PY'
+          import json
+          with open('/tmp/health.json', encoding='utf-8') as response:
+              payload = json.load(response)
+          if payload.get('status') != 'ok':
+              raise SystemExit('Unexpected health response')
+          print('Cognitive Observatory is healthy over HTTPS')
+          PY
