@@ -110,7 +110,7 @@ jobs:
           }
           '''
           install = f'''set -eu
-          test "$(curl -sS -o /dev/null -w '%{{http_code}}' -H 'Host: emotions.jpagan.com' -H 'X-Forwarded-Proto: https' http://127.0.0.1:8010/health/)" = "200"
+          test "$(curl -sS -o /dev/null -w '%{{http_code}}' -H 'Host: emotions.jpagan.com' -H 'X-Forwarded-Proto: https' http://127.0.0.1:8010/api/health/)" = "200"
           cat > /etc/nginx/sites-available/emotions.jpagan.com <<'NGINX'
           {config}NGINX
           ln -sfn /etc/nginx/sites-available/emotions.jpagan.com /etc/nginx/sites-enabled/emotions.jpagan.com
@@ -119,7 +119,7 @@ jobs:
           certbot --nginx -d emotions.jpagan.com --non-interactive --agree-tos --redirect
           nginx -t
           systemctl reload nginx
-          curl --fail --silent --show-error --retry 12 --retry-delay 5 https://emotions.jpagan.com/health/
+          curl --fail --silent --show-error --retry 12 --retry-delay 5 https://emotions.jpagan.com/api/health/
           '''
           ssm(install, timeout=1200)
           PY
@@ -127,7 +127,7 @@ jobs:
         if: inputs.operation == 'publish'
         run: |
           set -euo pipefail
-          curl --fail --silent --show-error --retry 12 --retry-delay 5 https://emotions.jpagan.com/health/ > /tmp/health.json
+          curl --fail --silent --show-error --retry 12 --retry-delay 5 https://emotions.jpagan.com/api/health/ > /tmp/health.json
           python3 - <<'PY'
           import json
           with open('/tmp/health.json', encoding='utf-8') as response:
