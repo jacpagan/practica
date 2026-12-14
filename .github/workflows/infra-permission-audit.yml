@@ -1,0 +1,115 @@
+name: Infrastructure permission audit
+
+on:
+  workflow_dispatch:
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  audit:
+    name: Simulate permissions without changing AWS
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Configure AWS credentials through existing OIDC role
+        uses: aws-actions/configure-aws-credentials@8df5847569e6427dd6c4fb1cf565c83acfa8afa7 # v6.0.0
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Resolve and mask the current role
+        id: identity
+        shell: bash
+        run: |
+          set -euo pipefail
+          caller_arn="$(aws sts get-caller-identity --query Arn --output text)"
+          account_id="$(aws sts get-caller-identity --query Account --output text)"
+          role_name="${caller_arn#*:assumed-role/}"
+          role_name="${role_name%%/*}"
+          role_arn="arn:aws:iam::${account_id}:role/${role_name}"
+          echo "::add-mask::${account_id}"
+          echo "::add-mask::${caller_arn}"
+          echo "::add-mask::${role_arn}"
+          echo "account_id=${account_id}" >> "$GITHUB_OUTPUT"
+          echo "role_arn=${role_arn}" >> "$GITHUB_OUTPUT"
+          echo "role_name=${role_name}" >> "$GITHUB_OUTPUT"
+
+      - name: Simulate infrastructure permissions
+        id: simulation
+        shell: bash
+        env:
+          ROLE_ARN: ${{ steps.identity.outputs.role_arn }}
+          ACCOUNT_ID: ${{ steps.identity.outputs.account_id }}
+          AWS_REGION: ${{ secrets.AWS_REGION }}
+        run: |
+          set -euo pipefail
+          actions=(
+            s3:CreateBucket
+            s3:PutBucketPolicy
+            s3:PutObject
+            cloudfront:CreateDistribution
+            cloudfront:CreateOriginAccessControl
+            cloudfront:CreateInvalidation
+            acm:RequestCertificate
+            route53:ChangeResourceRecordSets
+            iam:CreateRole
+            iam:PutRolePolicy
+            iam:UpdateAssumeRolePolicy
+            iam:PassRole
+            ssm:SendCommand
+          )
+          resources=(
+            "arn:aws:s3:::jpagan-costura-audit-placeholder"
+            "arn:aws:s3:::jpagan-costura-audit-placeholder/*"
+            "arn:aws:cloudfront::${ACCOUNT_ID}:distribution/AUDITPLACEHOLDER"
+            "arn:aws:acm:${AWS_REGION}:${ACCOUNT_ID}:certificate/AUDITPLACEHOLDER"
+            "arn:aws:route53:::hostedzone/AUDITPLACEHOLDER"
+            "arn:aws:iam::${ACCOUNT_ID}:role/jpagan-infrastructure-audit-placeholder"
+            "*"
+          )
+          args=()
+          for action in "${actions[@]}"; do args+=("${action}"); done
+          resource_args=()
+          for resource in "${resources[@]}"; do resource_args+=("${resource}"); done
+          if ! aws iam simulate-principal-policy \
+            --policy-source-arn "$ROLE_ARN" \
+            --action-names "${args[@]}" \
+            --resource-arns "${resource_args[@]}" \
+            --output json > simulation.json; then
+            echo "simulation_available=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "### Infrastructure permission audit"
+              echo
+              echo "The role can authenticate through OIDC, but it cannot call IAM policy simulation."
+              echo "No AWS resources were changed."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "simulation_available=true" >> "$GITHUB_OUTPUT"
+          python3 - <<'PY'
+          import json, os
+          data=json.load(open('simulation.json'))
+          rows=[]
+          for item in data.get('EvaluationResults',[]):
+              action=item.get('EvalActionName','unknown')
+              decision=item.get('EvalDecision','unknown')
+              rows.append((action,decision))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as out:
+              out.write('### Infrastructure permission audit\n\n')
+              out.write('| Action | Decision |\n| --- | --- |\n')
+              for action,decision in rows:
+                  out.write(f'| `{action}` | **{decision}** |\n')
+              out.write('\nNo AWS resources were changed.\n')
+          print(json.dumps(dict(rows),sort_keys=True))
+          PY
+
+      - name: Confirm audit boundaries
+        if: always()
+        run: |
+          echo "Audit used STS identity and IAM simulation only."
+          echo "No create, update, deploy, DNS, or delete API was invoked."
