@@ -1,0 +1,154 @@
+name: Bootstrap JPagan infrastructure role
+
+on:
+  push:
+    branches: [codex/jpagan-infrastructure-bootstrap]
+    paths: [.github/workflows/bootstrap-jpagan-infrastructure.yml]
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+  TARGET_ROLE_NAME: jpagan-infrastructure-github-actions
+  TARGET_REPOSITORY: jacpagan/jpagan-infrastructure
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  bootstrap:
+    name: Create limited central infrastructure role
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Configure AWS credentials through existing OIDC role
+        uses: aws-actions/configure-aws-credentials@8df5847569e6427dd6c4fb1cf565c83acfa8afa7 # v6.0.0
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Create or reconcile limited role
+        shell: bash
+        env:
+          AWS_REGION: ${{ secrets.AWS_REGION }}
+        run: |
+          set -euo pipefail
+          account_id="$(aws sts get-caller-identity --query Account --output text)"
+          echo "::add-mask::${account_id}"
+          provider_arn="arn:aws:iam::${account_id}:oidc-provider/token.actions.githubusercontent.com"
+          target_role_arn="arn:aws:iam::${account_id}:role/${TARGET_ROLE_NAME}"
+          echo "::add-mask::${target_role_arn}"
+
+          zone_id="$(aws route53 list-hosted-zones-by-name --dns-name jpagan.com --query "HostedZones[?Name=='jpagan.com.' && Config.PrivateZone==\`false\`].Id | [0]" --output text)"
+          if [ -z "$zone_id" ] || [ "$zone_id" = "None" ]; then
+            echo "Public jpagan.com hosted zone was not found" >&2
+            exit 1
+          fi
+          zone_id="${zone_id#/hostedzone/}"
+
+          python3 - "$provider_arn" "$zone_id" <<'PY'
+          import json,sys
+          provider_arn,zone_id=sys.argv[1:]
+          trust={
+            'Version':'2012-10-17',
+            'Statement':[{
+              'Effect':'Allow',
+              'Principal':{'Federated':provider_arn},
+              'Action':'sts:AssumeRoleWithWebIdentity',
+              'Condition':{
+                'StringEquals':{
+                  'token.actions.githubusercontent.com:aud':'sts.amazonaws.com',
+                  'token.actions.githubusercontent.com:sub':'repo:jacpagan/jpagan-infrastructure:environment:production'
+                }
+              }
+            }]
+          }
+          policy={
+            'Version':'2012-10-17',
+            'Statement':[
+              {
+                'Sid':'Route53Read', 'Effect':'Allow',
+                'Action':['route53:ListHostedZones','route53:ListHostedZonesByName','route53:GetChange'],
+                'Resource':'*'
+              },
+              {
+                'Sid':'JPaganZone', 'Effect':'Allow',
+                'Action':['route53:GetHostedZone','route53:ListResourceRecordSets','route53:ChangeResourceRecordSets'],
+                'Resource':f'arn:aws:route53:::hostedzone/{zone_id}'
+              },
+              {
+                'Sid':'ManagedSiteBuckets', 'Effect':'Allow',
+                'Action':[
+                  's3:CreateBucket','s3:GetBucketLocation','s3:GetBucketPolicy','s3:PutBucketPolicy',
+                  's3:GetBucketPublicAccessBlock','s3:PutBucketPublicAccessBlock','s3:GetBucketVersioning',
+                  's3:PutBucketVersioning','s3:GetBucketTagging','s3:PutBucketTagging','s3:ListBucket'
+                ],
+                'Resource':['arn:aws:s3:::jpagan-sites-*','arn:aws:s3:::jpagan-backups-*']
+              },
+              {
+                'Sid':'ManagedSiteObjects', 'Effect':'Allow',
+                'Action':['s3:GetObject','s3:PutObject','s3:DeleteObject','s3:GetObjectVersion','s3:ListBucketMultipartUploads','s3:AbortMultipartUpload'],
+                'Resource':['arn:aws:s3:::jpagan-sites-*/*','arn:aws:s3:::jpagan-backups-*/*']
+              },
+              {
+                'Sid':'CloudFrontReadAndCreate', 'Effect':'Allow',
+                'Action':[
+                  'cloudfront:CreateDistribution','cloudfront:CreateOriginAccessControl','cloudfront:GetDistribution',
+                  'cloudfront:GetDistributionConfig','cloudfront:GetOriginAccessControl','cloudfront:ListDistributions',
+                  'cloudfront:ListOriginAccessControls','cloudfront:ListTagsForResource','cloudfront:TagResource'
+                ],
+                'Resource':'*'
+              },
+              {
+                'Sid':'CloudFrontOperateWithoutDelete', 'Effect':'Allow',
+                'Action':['cloudfront:UpdateDistribution','cloudfront:UpdateOriginAccessControl','cloudfront:CreateInvalidation','cloudfront:GetInvalidation','cloudfront:ListInvalidations'],
+                'Resource':'*'
+              },
+              {
+                'Sid':'Certificates', 'Effect':'Allow',
+                'Action':['acm:ListCertificates','acm:DescribeCertificate','acm:RequestCertificate','acm:AddTagsToCertificate','acm:ListTagsForCertificate'],
+                'Resource':'*'
+              },
+              {
+                'Sid':'InfrastructureDiscovery', 'Effect':'Allow',
+                'Action':['ec2:DescribeInstances','ec2:DescribeTags','s3:ListAllMyBuckets','sts:GetCallerIdentity'],
+                'Resource':'*'
+              }
+            ]
+          }
+          json.dump(trust,open('trust-policy.json','w'),indent=2)
+          json.dump(policy,open('permissions-policy.json','w'),indent=2)
+          PY
+
+          if aws iam get-role --role-name "$TARGET_ROLE_NAME" >/dev/null 2>&1; then
+            aws iam update-assume-role-policy --role-name "$TARGET_ROLE_NAME" --policy-document file://trust-policy.json
+          else
+            aws iam create-role \
+              --role-name "$TARGET_ROLE_NAME" \
+              --description "Limited central infrastructure role for jpagan.com sites" \
+              --assume-role-policy-document file://trust-policy.json \
+              --tags Key=ManagedBy,Value=jpagan-infrastructure >/dev/null
+          fi
+          aws iam put-role-policy \
+            --role-name "$TARGET_ROLE_NAME" \
+            --policy-name jpagan-infrastructure-limited \
+            --policy-document file://permissions-policy.json
+
+          mkdir -p bootstrap-output
+          python3 - "$target_role_arn" "$AWS_REGION" <<'PY'
+          import json,sys
+          json.dump({'role_arn':sys.argv[1],'aws_region':sys.argv[2]},open('bootstrap-output/result.json','w'))
+          PY
+          {
+            echo "### JPagan infrastructure role"
+            echo
+            echo "Created or reconciled a role trusted only by the production environment of the infrastructure repository."
+            echo "It has no SSM, application deployment, IAM administration, Secrets Manager, or delete-distribution permission."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload private bootstrap result
+        uses: actions/upload-artifact@v5
+        with:
+          name: jpagan-infrastructure-bootstrap
+          path: bootstrap-output/result.json
+          if-no-files-found: error
+          retention-days: 1
