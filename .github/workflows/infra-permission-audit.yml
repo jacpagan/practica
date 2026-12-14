@@ -110,6 +110,64 @@ jobs:
           print(json.dumps(dict(rows),sort_keys=True))
           PY
 
+      - name: Read the current role policy when permitted
+        if: steps.simulation.outputs.simulation_available != 'true'
+        shell: bash
+        env:
+          ROLE_NAME: ${{ steps.identity.outputs.role_name }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, subprocess
+
+          role=os.environ['ROLE_NAME']
+          summary=os.environ['GITHUB_STEP_SUMMARY']
+
+          def aws(*args):
+              result=subprocess.run(['aws','iam',*args,'--output','json'],capture_output=True,text=True)
+              if result.returncode:
+                  return None
+              return json.loads(result.stdout)
+
+          documents=[]
+          inline=aws('list-role-policies','--role-name',role)
+          if inline:
+              for name in inline.get('PolicyNames',[]):
+                  policy=aws('get-role-policy','--role-name',role,'--policy-name',name)
+                  if policy: documents.append(policy.get('PolicyDocument',{}))
+
+          attached=aws('list-attached-role-policies','--role-name',role)
+          if attached:
+              for item in attached.get('AttachedPolicies',[]):
+                  arn=item.get('PolicyArn')
+                  metadata=aws('get-policy','--policy-arn',arn) if arn else None
+                  version=(metadata or {}).get('Policy',{}).get('DefaultVersionId')
+                  policy=aws('get-policy-version','--policy-arn',arn,'--version-id',version) if arn and version else None
+                  if policy: documents.append(policy.get('PolicyVersion',{}).get('Document',{}))
+
+          allowed=set(); denied=set()
+          for document in documents:
+              statements=document.get('Statement',[])
+              if isinstance(statements,dict): statements=[statements]
+              for statement in statements:
+                  actions=statement.get('Action',[])
+                  if isinstance(actions,str): actions=[actions]
+                  target=allowed if statement.get('Effect')=='Allow' else denied
+                  target.update(actions)
+
+          with open(summary,'a') as out:
+              out.write('\n### Current role policy visibility\n\n')
+              if not documents:
+                  out.write('The role cannot read its own policy documents. No AWS resources were changed.\n')
+              else:
+                  out.write('| Effect | Action |\n| --- | --- |\n')
+                  for action in sorted(allowed): out.write(f'| Allow | `{action}` |\n')
+                  for action in sorted(denied): out.write(f'| Deny | `{action}` |\n')
+                  out.write('\nResource ARNs and account identifiers were intentionally omitted.\n')
+
+          print(json.dumps({'policy_documents_visible':len(documents),'allowed_actions':sorted(allowed),'denied_actions':sorted(denied)}))
+          PY
+
       - name: Confirm audit boundaries
         if: always()
         run: |
