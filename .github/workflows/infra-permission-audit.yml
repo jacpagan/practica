@@ -168,6 +168,81 @@ jobs:
           print(json.dumps({'policy_documents_visible':len(documents),'allowed_actions':sorted(allowed),'denied_actions':sorted(denied)}))
           PY
 
+      - name: Collect read-only site inventory
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p audit-output
+          python3 - <<'PY'
+          import json, subprocess
+
+          def aws(service,*args):
+              result=subprocess.run(['aws',service,*args,'--output','json'],capture_output=True,text=True)
+              if result.returncode:
+                  return {'unavailable':True}
+              return json.loads(result.stdout)
+
+          zones=aws('route53','list-hosted-zones-by-name','--dns-name','jpagan.com')
+          public=[z for z in zones.get('HostedZones',[]) if z.get('Name')=='jpagan.com.' and not z.get('Config',{}).get('PrivateZone')]
+          records=[]
+          if public:
+              zone_id=public[0]['Id']
+              payload=aws('route53','list-resource-record-sets','--hosted-zone-id',zone_id)
+              for record in payload.get('ResourceRecordSets',[]):
+                  item={'name':record.get('Name'),'type':record.get('Type')}
+                  if record.get('AliasTarget'):
+                      item['alias_dns_name']=record['AliasTarget'].get('DNSName')
+                  if record.get('ResourceRecords'):
+                      item['values']=[value.get('Value') for value in record['ResourceRecords']]
+                  records.append(item)
+
+          cloudfront=aws('cloudfront','list-distributions')
+          distributions=[]
+          for item in cloudfront.get('DistributionList',{}).get('Items',[]):
+              distributions.append({
+                  'id':item.get('Id'),
+                  'domain_name':item.get('DomainName'),
+                  'aliases':item.get('Aliases',{}).get('Items',[]),
+                  'origins':[origin.get('DomainName') for origin in item.get('Origins',{}).get('Items',[])],
+                  'enabled':item.get('Enabled'),
+              })
+
+          ec2=aws('ec2','describe-instances')
+          instances=[]
+          for reservation in ec2.get('Reservations',[]):
+              for item in reservation.get('Instances',[]):
+                  tags={tag.get('Key'):tag.get('Value') for tag in item.get('Tags',[])}
+                  instances.append({
+                      'id':item.get('InstanceId'),
+                      'name':tags.get('Name'),
+                      'state':item.get('State',{}).get('Name'),
+                      'public_ip':item.get('PublicIpAddress'),
+                      'public_dns':item.get('PublicDnsName'),
+                  })
+
+          certificates=aws('acm','list-certificates','--certificate-statuses','ISSUED','PENDING_VALIDATION','EXPIRED','INACTIVE')
+          inventory={
+              'route53_records':records,
+              'cloudfront_distributions':distributions,
+              'ec2_instances':instances,
+              's3_buckets':[item.get('Name') for item in aws('s3api','list-buckets').get('Buckets',[])],
+              'acm_certificates':[item.get('DomainName') for item in certificates.get('CertificateSummaryList',[])],
+              'api_gateway_domains':aws('apigateway','get-domain-names').get('items',[]),
+              'api_gateway_v2_domains':aws('apigatewayv2','get-domain-names').get('Items',[]),
+          }
+          with open('audit-output/aws-site-inventory.json','w') as out:
+              json.dump(inventory,out,indent=2,sort_keys=True)
+          print('Read-only AWS site inventory collected; details are stored in the private workflow artifact.')
+          PY
+
+      - name: Upload private inventory artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: aws-site-inventory
+          path: audit-output/aws-site-inventory.json
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Confirm audit boundaries
         if: always()
         run: |
