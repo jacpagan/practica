@@ -1,7 +1,9 @@
 name: Infrastructure permission audit
 
 on:
-  workflow_dispatch:
+  push:
+    branches: [codex/infra-permission-audit]
+    paths: [.github/workflows/infra-permission-audit.yml]
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
