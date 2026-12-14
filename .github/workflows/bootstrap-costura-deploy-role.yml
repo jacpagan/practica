@@ -1,0 +1,110 @@
+name: Bootstrap Costura deployment role
+
+on:
+  push:
+    branches: [codex/costura-deploy-role]
+    paths: [.github/workflows/bootstrap-costura-deploy-role.yml]
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+  TARGET_ROLE_NAME: costura-deploy-github-actions
+  COSTURA_REPOSITORY_SUBJECT: repo:jacpagan@1222968/costura@1496720133:environment:production
+  COSTURA_DISTRIBUTION_ID: E2VVBR7O3H7M0E
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Configure existing AWS bootstrap credentials
+        uses: aws-actions/configure-aws-credentials@8df5847569e6427dd6c4fb1cf565c83acfa8afa7 # v6.0.0
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Create limited Costura deployment role
+        shell: bash
+        env:
+          AWS_REGION: ${{ secrets.AWS_REGION }}
+        run: |
+          set -euo pipefail
+          account_id="$(aws sts get-caller-identity --query Account --output text)"
+          echo "::add-mask::${account_id}"
+          provider_arn="arn:aws:iam::${account_id}:oidc-provider/token.actions.githubusercontent.com"
+          role_arn="arn:aws:iam::${account_id}:role/${TARGET_ROLE_NAME}"
+          bucket="jpagan-sites-costura-${account_id}"
+          distribution_arn="arn:aws:cloudfront::${account_id}:distribution/${COSTURA_DISTRIBUTION_ID}"
+          echo "::add-mask::${role_arn}"
+
+          python3 - "$provider_arn" "$bucket" "$distribution_arn" <<'PY'
+          import json,os,sys
+          provider,bucket,distribution=sys.argv[1:]
+          trust={
+            'Version':'2012-10-17',
+            'Statement':[{
+              'Effect':'Allow',
+              'Principal':{'Federated':provider},
+              'Action':'sts:AssumeRoleWithWebIdentity',
+              'Condition':{'StringEquals':{
+                'token.actions.githubusercontent.com:aud':'sts.amazonaws.com',
+                'token.actions.githubusercontent.com:sub':os.environ['COSTURA_REPOSITORY_SUBJECT']
+              }}
+            }]
+          }
+          policy={
+            'Version':'2012-10-17',
+            'Statement':[
+              {
+                'Sid':'CosturaBucket', 'Effect':'Allow',
+                'Action':['s3:GetBucketLocation','s3:ListBucket'],
+                'Resource':f'arn:aws:s3:::{bucket}'
+              },
+              {
+                'Sid':'CosturaObjects', 'Effect':'Allow',
+                'Action':['s3:GetObject','s3:PutObject','s3:DeleteObject'],
+                'Resource':f'arn:aws:s3:::{bucket}/*'
+              },
+              {
+                'Sid':'CosturaInvalidations', 'Effect':'Allow',
+                'Action':['cloudfront:CreateInvalidation','cloudfront:GetInvalidation'],
+                'Resource':distribution
+              },
+              {'Sid':'Identity','Effect':'Allow','Action':'sts:GetCallerIdentity','Resource':'*'}
+            ]
+          }
+          json.dump(trust,open('trust-policy.json','w'),indent=2)
+          json.dump(policy,open('permissions-policy.json','w'),indent=2)
+          PY
+
+          if aws iam get-role --role-name "$TARGET_ROLE_NAME" >/dev/null 2>&1; then
+            aws iam update-assume-role-policy --role-name "$TARGET_ROLE_NAME" --policy-document file://trust-policy.json
+          else
+            aws iam create-role \
+              --role-name "$TARGET_ROLE_NAME" \
+              --description "Upload Costura static files and refresh its preview only" \
+              --assume-role-policy-document file://trust-policy.json \
+              --tags Key=ManagedBy,Value=jpagan-infrastructure Key=Project,Value=costura >/dev/null
+          fi
+          aws iam put-role-policy \
+            --role-name "$TARGET_ROLE_NAME" \
+            --policy-name costura-deploy-only \
+            --policy-document file://permissions-policy.json
+
+          mkdir -p bootstrap-output
+          python3 - "$role_arn" "$bucket" "$COSTURA_DISTRIBUTION_ID" "$AWS_REGION" <<'PY'
+          import json,sys
+          role,bucket,distribution,region=sys.argv[1:]
+          json.dump({'role_arn':role,'bucket':bucket,'distribution_id':distribution,'aws_region':region},open('bootstrap-output/result.json','w'))
+          PY
+
+      - name: Upload private role details
+        uses: actions/upload-artifact@v4
+        with:
+          name: costura-deploy-role
+          path: bootstrap-output/result.json
+          if-no-files-found: error
+          retention-days: 1
