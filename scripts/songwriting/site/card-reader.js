@@ -64,6 +64,7 @@ function restoreSavedIndex(saved,cards=readingCards){
  const groupId=saved?.weekId||LegacyLessonWeek[legacyLessonId];const overview=cards.findIndex(card=>card.id===groupId+':overview');
  return overview>=0?overview:0;
 }
+let challengeView=null;
 let index=0,menuOpen=false;const answers=new Map();
 let hapticsEnabled=true;try{hapticsEnabled=localStorage.getItem('songwriting-haptics')!=='off';}catch{}
 function tactile(moment){
@@ -77,6 +78,7 @@ const cardReader=createRecordedCardReader(window.Audio);
 function stopReading(){cardReader.stop();}
 function render(){
  stopReading();const main=document.getElementById('main');main.replaceChildren();
+ if(challengeView!==null){renderChallenges(main);return;}
  const card=readingCards[index],week=weekById.get(card.groupId);
  document.body.dataset.tone=card.label==='Keep this'?'takeaway':card.kind==='example'?'example':card.kind==='overview'?'intro':card.sectionType==='challenge'?'challenge':'idea';
  const header=node('header','','reader-header');header.append(button(menuOpen?'Close':'Weeks',()=>{menuOpen=!menuOpen;render();},'quiet'));
@@ -88,6 +90,7 @@ function render(){
  if(menuOpen){
   const menu=node('section','','reader-menu');menu.append(node('h1','Choose a week.'));
   for(const item of SongwritingWeeks){const b=button('Week '+item.number+' · '+item.title,()=>{if(item.id!==card.groupId)tactile('lesson');index=readingCards.findIndex(c=>c.id===item.id+':overview');menuOpen=false;render();},'lesson-link');if(item.id===card.groupId)b.setAttribute('aria-current','true');menu.append(b);}
+  menu.append(button('Challenges',()=>{challengeView=-1;menuOpen=false;render();},'lesson-link'));
   const review=button('Final Review',()=>{if(card.groupId!==SongwritingFinalReview.id)tactile('lesson');index=readingCards.findIndex(c=>c.id===SongwritingFinalReview.id+':overview');menuOpen=false;render();},'lesson-link');if(card.groupId===SongwritingFinalReview.id)review.setAttribute('aria-current','true');menu.append(review);
   if(typeof navigator.vibrate==='function'){const toggle=button('Vibration: '+(hapticsEnabled?'on':'off'),()=>{hapticsEnabled=!hapticsEnabled;try{localStorage.setItem('songwriting-haptics',hapticsEnabled?'on':'off');}catch{}if(hapticsEnabled)tactile('takeaway');render();},'haptics-toggle');toggle.setAttribute('aria-pressed',String(hapticsEnabled));menu.append(toggle);}
   const source=node('details');source.append(node('summary','About these lessons'),node('p','Independent adaptations of your songwriting course materials. Current source: '+card.source+' Examples are original.'));menu.append(source);main.append(menu);return;
@@ -120,7 +123,7 @@ function render(){
  try{localStorage.setItem(storageKey,JSON.stringify({version:2,id:card.id,weekId:card.groupId}));}catch{status.textContent='Your place cannot be saved in this browser.';}
 }
 function changeSlide(delta){if(menuOpen)return;const next=index+delta;if(next<0)return;const old=readingCards[index];index=next>=readingCards.length?0:next;const current=readingCards[index];if(current.lessonId!==old.lessonId)tactile('lesson');else if(delta>0&&current.label==='Keep this')tactile('takeaway');render();const card=document.querySelector('.reading-card');card.classList.add(delta>0?'card-enter-next':'card-enter-previous');document.getElementById('slideTitle').focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});}
-document.addEventListener('keydown',event=>{if(menuOpen||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||event.target.closest('button,input,select,textarea,[contenteditable="true"]'))return;if(['ArrowRight','ArrowLeft'].includes(event.key)){event.preventDefault();changeSlide(event.key==='ArrowRight'?1:-1);}});
+document.addEventListener('keydown',event=>{if(menuOpen||challengeView!==null||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||event.target.closest('button,input,select,textarea,[contenteditable="true"]'))return;if(['ArrowRight','ArrowLeft'].includes(event.key)){event.preventDefault();changeSlide(event.key==='ArrowRight'?1:-1);}});
 window.addEventListener('pagehide',stopReading);document.addEventListener('visibilitychange',()=>{if(document.hidden)stopReading();});
 function enableCardSwipe(surface,card=surface){
  let gesture=null,lastTouch=-Infinity;
