@@ -17,7 +17,7 @@ assert current.is_symlink(), 'Expected the existing songwriting release link'
 previous = current.resolve()
 assert previous.is_relative_to(root / 'releases')
 release = root / 'releases' / ('iphone-' + sha) / 'site'
-allowed = {'index.html', 'reader.css', 'lessons.js', 'reading-support.js', 'read-aloud.js',
+allowed = {'challenges.js', 'index.html', 'reader.css', 'lessons.js', 'reading-support.js', 'read-aloud.js',
            'card-reader.js', 'card-audio.js', 'workshop.css', 'lesson-app.js', 'lesson-view.js', 'narration.js'}
 
 def health():
