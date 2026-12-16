@@ -44,6 +44,7 @@ const challengeRows = [
  [58,'place','Easter and spring','Choose a spring or Easter tradition. Explore one image or personal experience associated with it.'],
  [62,'place','The final frontier','Imagine life on the Moon or another frontier. Choose one everyday experience that makes the setting tangible.'],
  ['C6','place','A dark forest','Explore whether a forest feels peaceful, magical or threatening. Write two verses, a chorus and a bridge. Try ABAB rhyme in one section.'],
+ ['C15','critique','Notice the choice and its effect','Listen to a song and notice one specific choice that shapes your response. Consider what a small change might do; no written response is needed.'],
  [25,'literary-devices','Same opening, different endings','Start each verse with the same line and let each verse end differently. Notice how the repeated line changes meaning.'],
  [27,'literary-devices','A song of questions','Write a song entirely as questions. Arrange them so the emotional stakes develop.'],
  [45,'literary-devices','One syllable at a time','Write a verse using only one syllable words. Read it aloud and notice its rhythm.'],
@@ -82,7 +83,7 @@ function renderChallenges(main) {
  const section=node('section','','reader-menu');
  main.append(section);
  if(challengeView===-1){
-  section.append(node('h1','Challenges'),node('p','Optional practice. Choose a prompt to explore.'));
+  section.append(node('h1','Challenges'),node('p','Optional practice. Read, reflect, or skip it; nothing needs to be typed or submitted.'));
   const groups=new Map();
   ExtraChallenges.forEach((challenge,i)=>{if(!groups.has(challenge.lessonId))groups.set(challenge.lessonId,[]);groups.get(challenge.lessonId).push({challenge,i});});
   for(const [lessonId,entries] of groups){
@@ -91,9 +92,17 @@ function renderChallenges(main) {
   }
   return;
  }
+ if(challengeView===-2){
+  const lesson=lessonById.get(challengePracticeGroup);
+  const entries=ExtraChallenges.map((challenge,i)=>({challenge,i})).filter(item=>item.challenge.lessonId===challengePracticeGroup);
+  section.append(node('h1','More practice · '+(lesson?.title||'Practice')),node('p','Optional prompts for this skill. You can read, reflect, or skip them; nothing needs to be typed or submitted.'));
+  section.append(button('All challenges',()=>{challengePracticeGroup=null;challengeView=-1;render();window.scrollTo(0,0);},'quiet'));
+  for(const {challenge,i} of entries)section.append(button(challenge.title,()=>{challengeView=i;render();window.scrollTo(0,0);},'lesson-link'));
+  return;
+ }
  const challenge=ExtraChallenges[challengeView];
  if(!challenge)return;
- section.append(button('All challenges',()=>{challengeView=-1;render();},'quiet'));
+ section.append(button(challengeView>=0&&challengePracticeGroup?'More practice':'All challenges',()=>{challengeView=challengePracticeGroup?-2:-1;render();window.scrollTo(0,0);},'quiet'));
  section.append(node('p','Challenge','card-label'),node('h1',challenge.title),node('p',challenge.prompt,'reading-text'));
  const examples={72:'A cold cup. A chair pulled out. A coat still hanging. A second plate. The porch light at noon.',91:'I turn between your fingers. You press me into the lock. By morning I am under the mat.',74:'Your handwriting on the freezer bag / still tells me when to eat.',29:'I rinse the clean glass twice / and listen for the car.',45:'Rain on the roof / boots by the door / your hand on the rail / then gone.'};
  if(examples[challenge.number]){const example=node('details');example.append(node('summary','See an example'),node('p',examples[challenge.number]));section.append(example);}

@@ -38,7 +38,7 @@ const SongwritingLessons=[
   {id:'example-sound',legacySlideNumber:1,kind:'comparison',title:'Example 1 · Let sound support movement',before:'The branches moved in the wind.',after:'Bent branches brushed the bedroom glass.',body:'The repeated b sound draws the ear toward the motion. Alliteration concerns sound, not simply matching letters.',takeaway:'Use repeated sound to support the image, not decorate it.'},
   {id:'example-comparison',legacySlideNumber:5,kind:'comparison',title:'Example 2 · Hear metaphor and simile',before:'The silence is like a locked room.',after:'The silence is a locked room.\nI keep testing the handle.',body:'The simile compares. The metaphor temporarily treats one thing as another and can create an image system to develop.',takeaway:'Choose the form that gives the lyric the right pressure.'},
   {id:'practice',legacySlideNumber:7,kind:'practice',title:'Try it · Test the sound against the meaning',body:'Take two lines from a draft. Try one sound repetition, one comparison, or one rhyme change. Read or sing the whole section and keep only what strengthens the meaning.',points:['Do not force a rhyme that pulls attention away from the story.','Keep a comparison easy enough to follow.'],takeaway:'The listener should feel the effect before noticing the technique.'},
-  {id:'quiz',legacySlideNumber:8,kind:'check',title:'Which example is a simile?',question:'Which line makes a comparison using “like” or “as”?',options:['The hallway is a throat swallowing every goodbye.','The hallway hums like a wire in the rain.'],answer:1,explanation:'The second line uses “like,” making it a simile. The first directly treats the hallway as a throat, making it a metaphor.'},
+  {id:'quiz',legacySlideNumber:8,kind:'check',title:'Which sound supports the image?',question:'Which line uses sound to make movement easier to hear?',options:['The river moved quickly past the stones.','The river rattled over loose stones.'],answer:1,explanation:'The repeated r sound echoes the river’s movement over rough stones. The sound choice supports the image instead of asking you to name a device.'},
   {id:'takeaway',legacySlideNumber:9,kind:'recap',title:'Keep this',body:'Sound and imagery should clarify or intensify the song. Try the device, listen to the effect, and remove it when the technique becomes louder than the meaning.',takeaway:'What does this choice help the listener hear or see?'}
  ]
 },
@@ -58,7 +58,7 @@ const SongwritingLessons=[
   {id:'example',legacySlideNumber:1,kind:'comparison',title:'Make feedback concrete',before:'This verse is boring.',after:'All four lines explain the situation.\nA physical action could give the listener a scene.',body:'The second observation names a pattern and a possible experiment without pretending there is only one answer.',takeaway:'Describe a choice and its effect.'},
   {id:'reverse',legacySlideNumber:2,kind:'concept',title:'Study what already works',body:'Reverse engineering begins with a section that succeeds. Identify the decisions that make it effective, then test the principle in a new situation using your own language.',takeaway:'Learn from strengths you can repeat deliberately.'},
   {id:'practice',legacySlideNumber:3,kind:'practice',title:'Try it · One lens, one experiment',body:'Choose one verse or chorus. Name one effect, cite one specific choice, and test one revision. Compare the two versions before deciding.',points:['Read it aloud.','Sing it when a melody exists.','Change one variable at a time.'],takeaway:'Specific evidence keeps feedback useful.'},
-  {id:'quiz',legacySlideNumber:4,kind:'check',title:'What is reverse engineering?',question:'Which action best describes reverse engineering a song?',options:['Identifying a successful choice and testing its principle in your own work.','Copying the exact words and melody because the original works.'],answer:0,explanation:'Reverse engineering studies the decisions behind an effect. The goal is transferable understanding, not copying.'},
+  {id:'quiz',legacySlideNumber:4,kind:'check',title:'Which critique gives you something to test?',question:'A chorus feels distant. Which observation connects a response to evidence?',options:['I do not like the chorus.','The chorus shifts to general ideas after the verse’s specific scene; one concrete image could keep the listener close.'],answer:1,explanation:'The second response names an effect, points to a change in the song, and offers one experiment. You can compare versions and decide whether the change serves the song.'},
   {id:'takeaway',legacySlideNumber:5,kind:'recap',title:'Keep this',body:'Move from a verdict to an observation: what happened, where it happened, what effect it had, and what one change might teach you.',takeaway:'What choice produced this response?'}
  ]
 },
@@ -96,18 +96,18 @@ const SongwritingLessons=[
 
 const SongwritingWeeks=[
 {
- id:'week-1',number:1,title:'Show the Feeling',lessonIds:['evidence'],reminders:[],challenge:{
+ id:'week-1',number:1,title:'Show the Feeling',lessonIds:['evidence'],reminders:[],practiceGroupId:'evidence',challenge:{
   id:'emotion-scene',title:'Write the feeling without naming it',summary:'Choose a personal moment and write four lines that let the listener infer the emotion through evidence.',source:'Week 1 · Practice Workbook challenge',slides:[
-   {id:'assignment',kind:'challenge',title:'Your Week 1 challenge',body:'Choose a personal occurrence with a clear feeling. Build an evidence bank of actions, objects, sounds, physical sensations, and changes in routine.',takeaway:'Write the evidence before writing the lyric.'},
+   {id:'assignment',kind:'challenge',title:'Your challenge',body:'Choose a personal occurrence with a clear feeling. Build an evidence bank of actions, objects, sounds, physical sensations, and changes in routine.',takeaway:'Write the evidence before writing the lyric.'},
    {id:'example',kind:'comparison',title:'A useful starting move',before:'I was scared when the call came.',after:'The kettle clicks off.\nI leave it there until the room goes cold.',body:'The second version gives the listener a moment to enter without naming the feeling.',takeaway:'Use a scene instead of an emotion label.'},
    {id:'finish',kind:'recap',title:'Write four lines',body:'Choose the strongest details and write a four-line scene without naming the emotion. Rhyming couplets are optional.',points:['Keep one moment in view.','Let actions and objects do the emotional work.'],takeaway:'Post or save the four lines when they feel clear enough to test.'}
   ]
  }
 },
 {
- id:'week-2',number:2,title:'Let the Listener Discover',lessonIds:['omission','third-person-last-verse'],reminders:[],challenge:{
-  id:'known-story',title:'Write a known story without identifying it',summary:'Choose a famous person or well-known story, find its emotional core, and open without naming the subject.',source:'Week 2 · Practice Workbook challenge',slides:[
-   {id:'assignment',kind:'challenge',title:'Your Week 2 challenge',body:'Choose a famous person or well-known story. Research enough to understand the human situation, then decide which identity clues to reveal and withhold.',takeaway:'Know the full story; select only what the song needs.'},
+ id:'week-2',number:2,title:'Let the Listener Discover',lessonIds:['omission','third-person-last-verse'],reminders:[],practiceGroupId:'omission',challenge:{
+  id:'known-story',title:'Write a known story without identifying it',summary:'First choose what the listener can discover about the human situation. Then choose whose point of view can reveal useful clues; changing viewpoint is an option, not a rule.',source:'Week 2 · Practice Workbook challenge',slides:[
+   {id:'assignment',kind:'challenge',title:'Your challenge',body:'Choose a famous person or well-known story. Research enough to understand the human situation, then decide which identity clues to reveal and withhold.',takeaway:'Know the full story; select only what the song needs.'},
    {id:'example',kind:'comparison',title:'Lead with the human moment',before:'This song is about a famous explorer who disappeared.',after:'The compass stays open on the table.\nSomeone has folded the return map away.',body:'The second opening creates departure and uncertainty before identifying the subject.',takeaway:'Let emotional clarity arrive before biography.'},
    {id:'finish',kind:'recap',title:'Write an opening verse',body:'Write a verse that does not identify the subject. A later reveal is optional; the opening must still communicate a human experience.',points:['Use research as a source of precise clues.','Choose point of view deliberately.','Keep the listener oriented.'],takeaway:'Withhold identity, not meaning.'}
   ]
@@ -117,18 +117,18 @@ const SongwritingWeeks=[
  id:'week-3',number:3,title:'Find the Smaller Song',lessonIds:['angle'],reminders:[
   {id:'evidence',title:'Quick reminder · Evidence',lessonId:'evidence',referenceWeekId:'week-1',text:'Give the new angle an action, object, sound, or physical sensation the listener can picture.'},
   {id:'omission',title:'Quick reminder · Omission',lessonId:'omission',referenceWeekId:'week-2',text:'Once the focus is clear, decide which explanation or identity can remain outside the lyric.'}
- ],challenge:{
-  id:'new-angle',title:'Rework an earlier idea through a smaller angle',summary:'Return to Week 1 or 2, choose a sharper perspective, moment, or consequence, and write four new lines.',source:'Week 3 · Practice Workbook challenge',slides:[
-   {id:'assignment',kind:'challenge',title:'Your Week 3 challenge',body:'Revisit a Week 1 or Week 2 idea. Brainstorm possible perspectives, moments, and consequences before choosing one micro-angle.',takeaway:'Do not revise the whole song at once; choose a new center.'},
+ ],practiceGroupId:'angle',challenge:{
+  id:'new-angle',title:'Rework an earlier idea through a smaller angle',summary:'Start with the evidence and omission tools from Weeks 1 and 2. Then choose one narrower perspective, moment, or consequence so the listener can see the song’s center.',source:'Week 3 · Practice Workbook challenge',slides:[
+   {id:'assignment',kind:'challenge',title:'Your challenge',body:'Revisit a Week 1 or Week 2 idea. Brainstorm possible perspectives, moments, and consequences before choosing one micro-angle.',takeaway:'Do not revise the whole song at once; choose a new center.'},
    {id:'lens',kind:'practice',title:'State the angle before drafting',body:'Complete two sentences: “This song is not about ____.” “It is about ____.” Then list details that belong only to the second sentence.',takeaway:'Use the statement as a lens, not as a lyric.'},
    {id:'finish',kind:'recap',title:'Write four new lines',body:'Write four lines from the new angle. As a bonus, notice how another song uses perspective, moment, or consequence to narrow a broad subject.',takeaway:'The smaller song should feel more visible, not less important.'}
   ]
  }
 },
 {
- id:'week-4',number:4,title:'Study the Choice',lessonIds:['critique'],reminders:[],challenge:{
+ id:'week-4',number:4,title:'Study the Choice',lessonIds:['critique'],reminders:[],practiceGroupId:'critique',challenge:{
   id:'revision-test',title:'Analyze one choice and test one revision',summary:'Critique or reverse-engineer a song, cite specific evidence, and compare one controlled revision.',source:'Week 4 · Practice Workbook challenge',slides:[
-   {id:'assignment',kind:'challenge',title:'Your Week 4 challenge',body:'Choose an existing song or one of your earlier verses. Decide whether you are studying a strength or a place that falls short of its intention.',takeaway:'Begin with a response, then find the choice behind it.'},
+   {id:'assignment',kind:'challenge',title:'Your challenge',body:'Choose an existing song or one of your earlier verses. Decide whether you are studying a strength or a place that falls short of its intention.',takeaway:'Begin with a response, then find the choice behind it.'},
    {id:'observe',kind:'practice',title:'Make the observation specific',body:'Name the effect, point to the exact word, image, rhythm, melody, or section creating it, and explain the connection.',takeaway:'Specific evidence turns taste into something you can test.'},
    {id:'finish',kind:'recap',title:'Run one revision experiment',body:'Change one thing, compare the versions, and explain what improved or weakened. Share the comparison when useful.',takeaway:'A test teaches more than a verdict.'}
   ]
@@ -140,9 +140,9 @@ const SongwritingWeeks=[
   {id:'omission',title:'Quick reminder · Omission',lessonId:'omission',referenceWeekId:'week-2',text:'Leave out background facts the listener does not need in order to feel the scene.'},
   {id:'angle',title:'Quick reminder · Angle',lessonId:'angle',referenceWeekId:'week-3',text:'Focus on one manageable consequence instead of the entire event.'},
   {id:'distance',title:'Quick reminder · Point of view',lessonId:'third-person-last-verse',referenceWeekId:'week-2',text:'Use a character or a different starting point if it gives you enough distance to write.'}
- ],challenge:{
-  id:'hard-experience',title:'Approach a hard experience without explaining it',summary:'Choose a difficult but workable experience, find one angle, and write four to eight lines without directly stating what happened.',source:'Week 5 challenge transcript',slides:[
-   {id:'assignment',kind:'challenge',title:'Your Week 5 challenge',body:'Choose one of the hardest experiences you can work with safely. You do not need to tell the audience the whole story or make them responsible for your private situation.',takeaway:'The song needs an entry point, not a complete account.'},
+ ],practiceGroupId:'personal',challenge:{
+  id:'hard-experience',title:'Approach a hard experience without explaining it',summary:'Begin with one consequence you can work with safely. Use evidence, omission, a smaller angle, and enough distance to stay in control of what you share.',source:'Week 5 challenge transcript',slides:[
+   {id:'assignment',kind:'challenge',title:'Your challenge',body:'Choose one of the hardest experiences you can work with safely. You do not need to tell the audience the whole story or make them responsible for your private situation.',takeaway:'The song needs an entry point, not a complete account.'},
    {id:'brainstorm',kind:'practice',title:'Gather before you shape',body:'Collect fragments, consequences, objects, sensations, images, metaphors, omissions, and possible angles. Choose the smallest piece that still carries emotional truth.',takeaway:'A few honest details are enough to begin.'},
    {id:'finish',kind:'recap',title:'Write four to eight lines',body:'Write without directly explaining what happened. A finished song is not required; a workable opening is enough.',points:['Keep the listener inside a scene.','Use a point of view that gives you room.','Share only what you choose to share.'],takeaway:'Let the consequence carry the weight.'}
   ]
@@ -152,9 +152,9 @@ const SongwritingWeeks=[
  id:'week-6',number:6,title:'Make a Place Felt',lessonIds:['literary-devices','place'],reminders:[
   {id:'evidence',title:'Quick reminder · Evidence',lessonId:'evidence',referenceWeekId:'week-1',text:'A precise sound, object, texture, or routine can reveal both the place and your relationship to it.'},
   {id:'omission',title:'Quick reminder · Omission',lessonId:'omission',referenceWeekId:'week-2',text:'Leave the place name out while keeping enough clues for the listener to build it.'}
- ],challenge:{
-  id:'unnamed-place',title:'Write about a place without naming it',summary:'Describe where you are from or a place you love through hyper-specific detail, while leaving its name unstated.',source:'Week 6 challenge transcript',slides:[
-   {id:'assignment',kind:'challenge',title:'Your Week 6 challenge',body:'Choose where you are from or another place you love. It can be a town, county, state, country, neighborhood, or smaller location.',takeaway:'Choose the relationship before choosing the details.'},
+ ],practiceGroupId:'place',challenge:{
+  id:'unnamed-place',title:'Write about a place without naming it',summary:'Use imagery, sound, and precise details to make the place felt. The Language and Sound lesson gives you tools for shaping the place lesson; each lesson stays distinct.',source:'Week 6 challenge transcript',slides:[
+   {id:'assignment',kind:'challenge',title:'Your challenge',body:'Choose where you are from or another place you love. It can be a town, county, state, country, neighborhood, or smaller location.',takeaway:'Choose the relationship before choosing the details.'},
    {id:'examples',kind:'practice',title:'Use details that could belong there',body:'Think about sounds, weather, food, routines, buildings, local objects, and phrases. Decide whether you want the listener to feel comfort, amusement, longing, pressure, or something else.',takeaway:'Hyper-specific detail can create a widely relatable feeling.'},
    {id:'finish',kind:'recap',title:'Keep the name out',body:'Write the place through precise clues, but never state its name. Let your emotional angle decide which clues survive.',takeaway:'Make the place unmistakably felt, even when it remains unnamed.'}
   ]
@@ -162,12 +162,12 @@ const SongwritingWeeks=[
 },
 {
  id:'week-7',number:7,title:'Capture One Relationship Moment',lessonIds:[],reminders:[
-  {id:'evidence',title:'Quick lesson · Use every sense',lessonId:'evidence',referenceWeekId:'week-1',text:'Choose sensory evidence that belongs to this one moment: what was touched, heard, smelled, tasted, seen, or physically felt.'},
+  {id:'evidence',title:'Quick lesson · Use every sense',lessonId:'evidence',referenceWeekId:'week-1',text:'Choose sensory evidence from sight, hearing, smell, taste, touch, internal body sensations, and movement or position in space.'},
   {id:'omission',title:'Quick lesson · Trust the listener',lessonId:'omission',referenceWeekId:'week-2',text:'Do not name the moment or explain why it matters. Let the details reveal its significance.'},
   {id:'point-of-view',title:'Quick lesson · Choose who remembers',lessonId:'third-person-last-verse',referenceWeekId:'week-2',text:'Decide whose experience leads the scene and how close the narrator stands to it.'}
- ],challenge:{
-  id:'relationship-moment',title:'Write a love song about one specific moment',summary:'Use sensory detail to capture one relationship moment without naming it or explaining its significance.',source:'Week 7 challenge transcript',slides:[
-   {id:'assignment',kind:'challenge',title:'Your Week 7 challenge',body:'Choose one specific relationship moment, ideally from real life when that feels workable. It may be joyful, painful, ordinary, or imagined.',takeaway:'One moment can hold an entire relationship.'},
+ ],practiceGroupId:'angle',challenge:{
+  id:'relationship-moment',title:'Write a love song about one specific moment',summary:'Choose one relationship moment, then choose whose point of view leads it. Gather details from all seven senses. Leave the moment unnamed and let those details carry its significance.',source:'Week 7 challenge transcript',slides:[
+   {id:'assignment',kind:'challenge',title:'Your challenge',body:'Choose one specific relationship moment, ideally from real life when that feels workable. It may be joyful, painful, ordinary, or imagined.',takeaway:'One moment can hold an entire relationship.'},
    {id:'examples',kind:'practice',title:'Choose the moment, then keep it secret',body:'Possible moments include meeting, a first kiss or date, meeting parents, a wedding, the day it ended, moving out, growing older, or the magic of an ordinary day.',takeaway:'Use the examples to choose; do not name the event in the lyric.'},
    {id:'finish',kind:'recap',title:'Give detail without explanation',body:'Use the senses and concrete actions. Do not state what the moment was or explain its significance. Trust the listener to read between the lines.',takeaway:'Lots of detail; no explanation.'}
   ]
@@ -178,9 +178,9 @@ const SongwritingWeeks=[
   {id:'intention',title:'Quick lesson · Choose the response',lessonId:'angle',referenceWeekId:'week-3',text:'Decide whether you want sadness, compassion, laughter, joy, recognition, or another response before selecting details.'},
   {id:'evidence',title:'Quick lesson · Show the creature through evidence',lessonId:'evidence',referenceWeekId:'week-1',text:'Use movement, sound, habit, setting, and the narrator’s reaction to make the animal present.'},
   {id:'omission',title:'Quick lesson · Decide whether to name it',lessonId:'omission',referenceWeekId:'week-2',text:'Usually leave the animal unnamed so the listener can discover it. Naming it can work when the song is deliberately funny or lighthearted.'}
- ],challenge:{
-  id:'animal-response',title:'Write about an animal and shape the feeling',summary:'Choose an animal encounter, decide how the listener should respond, and reveal the animal strategically.',source:'Week 8 challenge transcript',slides:[
-   {id:'assignment',kind:'challenge',title:'Your Week 8 challenge',body:'Write about an animal: a current or childhood pet, an old pet, an encounter, an animal seen at a zoo or safari park, or even one seen in a wildlife documentary.',takeaway:'The encounter matters more than how unusual the animal is.'},
+ ],practiceGroupId:'omission',challenge:{
+  id:'animal-response',title:'Write about an animal and shape the feeling',summary:'Choose the response you want, show the animal through specific evidence, then decide whether naming it helps the listener discover the moment.',source:'Week 8 challenge transcript',slides:[
+   {id:'assignment',kind:'challenge',title:'Your challenge',body:'Write about an animal: a current or childhood pet, an old pet, an encounter, an animal seen at a zoo or safari park, or even one seen in a wildlife documentary.',takeaway:'The encounter matters more than how unusual the animal is.'},
    {id:'intention',kind:'practice',title:'Choose the listener’s feeling first',body:'Decide whether you want sadness, compassion, laughter, joy, recognition, or another response. Brainstorm all the information, then keep only what supports that feeling.',takeaway:'The intended response guides the angle and detail.'},
    {id:'finish',kind:'recap',title:'Reveal the animal strategically',body:'In most serious songs, describe the animal without naming it. A lighthearted or funny song may name it directly when that improves the joke or connection.',takeaway:'Know what you want to convey and how you want the listener to feel.'}
   ]

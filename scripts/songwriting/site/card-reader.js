@@ -37,7 +37,7 @@ function makeCurriculumCards(weeks,lessons,finalReview){
    cards.push(...makeSlideCards(lesson.slides,{scopeId:week.id,groupId:week.id,weekId:week.id,sectionId:'lesson-'+lesson.id,sectionTitle:lesson.title,sectionType:'lesson',lessonId:lesson.id,source:lesson.source}));
   }
   for(const reminder of week.reminders)cards.push({id:week.id+':reminder:'+reminder.id,groupId:week.id,weekId:week.id,sectionId:'reminders',sectionTitle:'Quick reminders',sectionType:'reminder',kind:'reference',lessonId:reminder.lessonId,title:reminder.title,text:reminder.text+' First taught in Week '+reminder.referenceWeekId.replace('week-','')+'.',referenceWeekId:reminder.referenceWeekId,source:'Brief reminder from an earlier lesson.'});
-  cards.push(...makeSlideCards(week.challenge.slides,{scopeId:week.id,groupId:week.id,weekId:week.id,sectionId:'challenge',sectionTitle:'Weekly challenge',sectionType:'challenge',lessonId:null,source:week.challenge.source}));
+  cards.push(...makeSlideCards(week.challenge.slides,{scopeId:week.id,groupId:week.id,weekId:week.id,sectionId:'challenge',sectionTitle:'Weekly challenge',sectionType:'challenge',lessonId:null,practiceGroupId:week.practiceGroupId,source:week.challenge.source}));
  }
  const reviewLessons=finalReview.lessonIds.map(id=>lookup.get(id)).filter(Boolean);
  cards.push({id:finalReview.id+':overview',groupId:finalReview.id,weekId:null,sectionId:'overview',sectionTitle:'Final Review',kind:'overview',title:finalReview.title,text:'Use the five course tools to assess your own song or give another songwriter specific, useful feedback.',lessonTitles:reviewLessons.map(lesson=>lesson.title),source:finalReview.source});
@@ -64,7 +64,7 @@ function restoreSavedIndex(saved,cards=readingCards){
  const groupId=saved?.weekId||LegacyLessonWeek[legacyLessonId];const overview=cards.findIndex(card=>card.id===groupId+':overview');
  return overview>=0?overview:0;
 }
-let challengeView=null;
+let challengeView=null,challengePracticeGroup=null;
 let index=0,menuOpen=false;const answers=new Map();
 let hapticsEnabled=true;try{hapticsEnabled=localStorage.getItem('songwriting-haptics')!=='off';}catch{}
 function tactile(moment){
@@ -90,7 +90,7 @@ function render(){
  if(menuOpen){
   const menu=node('section','','reader-menu');menu.append(node('h1','Choose a week.'));
   for(const item of SongwritingWeeks){const b=button('Week '+item.number+' · '+item.title,()=>{if(item.id!==card.groupId)tactile('lesson');index=readingCards.findIndex(c=>c.id===item.id+':overview');menuOpen=false;render();},'lesson-link');if(item.id===card.groupId)b.setAttribute('aria-current','true');menu.append(b);}
-  menu.append(button('Challenges',()=>{challengeView=-1;menuOpen=false;render();},'lesson-link'));
+  menu.append(button('Challenges',()=>{challengePracticeGroup=null;challengeView=-1;menuOpen=false;render();},'lesson-link'));
   const review=button('Final Review',()=>{if(card.groupId!==SongwritingFinalReview.id)tactile('lesson');index=readingCards.findIndex(c=>c.id===SongwritingFinalReview.id+':overview');menuOpen=false;render();},'lesson-link');if(card.groupId===SongwritingFinalReview.id)review.setAttribute('aria-current','true');menu.append(review);
   if(typeof navigator.vibrate==='function'){const toggle=button('Vibration: '+(hapticsEnabled?'on':'off'),()=>{hapticsEnabled=!hapticsEnabled;try{localStorage.setItem('songwriting-haptics',hapticsEnabled?'on':'off');}catch{}if(hapticsEnabled)tactile('takeaway');render();},'haptics-toggle');toggle.setAttribute('aria-pressed',String(hapticsEnabled));menu.append(toggle);}
   const source=node('details');source.append(node('summary','About these lessons'),node('p','Independent adaptations of your songwriting course materials. Current source: '+card.source+' Examples are original.'));menu.append(source);main.append(menu);return;
@@ -111,6 +111,7 @@ function render(){
  if(answers.has(card.id))sheet.append(node('p',answers.get(card.id)===card.answer?'Yes. Turn the card to see why.':'Turn the card to explore why.','answer-note'));
  }
  stage.append(sheet);enableCardSwipe(stage,sheet);
+ if(card.sectionType==='challenge'&&card.slideId==='finish'&&card.label==='Keep this'&&card.practiceGroupId){const more=button('More practice',()=>{challengePracticeGroup=card.practiceGroupId;challengeView=-2;render();window.scrollTo(0,0);},'more-practice');stage.append(more);}
  const nav=node('nav','','reader-nav');nav.setAttribute('aria-label','Reading cards');const prev=button('Back',()=>changeSlide(-1),'quiet');prev.disabled=index===0;
  const count=node('span',position+' / '+groupCards.length,'reader-count');count.setAttribute('aria-label','Card '+position+' of '+groupCards.length+' in '+groupLabel);
  const following=readingCards[index+1];let nextText='Next';if(index===readingCards.length-1)nextText='Read again';else if(card.kind==='overview')nextText=week?'Start lessons':'Start review';else if(following?.sectionType==='challenge'&&card.sectionType!=='challenge')nextText='Go to challenge';else if(following?.groupId!==card.groupId)nextText=following?.groupId===SongwritingFinalReview.id?'Final Review':'Next week';

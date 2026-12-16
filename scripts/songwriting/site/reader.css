@@ -11,3 +11,4 @@ button{font:inherit;color:inherit;cursor:pointer;min-height:48px;border:0;border
 .overview-heading{font-size:.875rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin:28px 0 10px}.overview-list{display:grid;gap:8px;margin:0;padding-left:1.25rem;font-size:1.05rem;font-weight:650;max-width:34ch}.overview-list li::marker{color:var(--accent)}
 .reading-stage{touch-action:pan-y pinch-zoom}
 .is-dragging{-webkit-user-select:none;user-select:none}
+.more-practice{align-self:flex-start;margin:0 0 8px;padding:8px 4px;color:var(--muted);font-size:.9375rem;font-weight:650;text-decoration:underline;text-underline-offset:4px}
