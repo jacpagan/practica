@@ -87,14 +87,14 @@ function renderChallenges(main) {
   ExtraChallenges.forEach((challenge,i)=>{if(!groups.has(challenge.lessonId))groups.set(challenge.lessonId,[]);groups.get(challenge.lessonId).push({challenge,i});});
   for(const [lessonId,entries] of groups){
    section.append(node('h2',lessonById.get(lessonId)?.title||'Practice'));
-   for(const {challenge,i} of entries)section.append(button('#'+challenge.number+' · '+challenge.title,()=>{challengeView=i;render();window.scrollTo(0,0);},'lesson-link'));
+   for(const {challenge,i} of entries)section.append(button(challenge.title,()=>{challengeView=i;render();window.scrollTo(0,0);},'lesson-link'));
   }
   return;
  }
  const challenge=ExtraChallenges[challengeView];
  if(!challenge)return;
  section.append(button('All challenges',()=>{challengeView=-1;render();},'quiet'));
- section.append(node('p','Challenge #'+challenge.number,'card-label'),node('h1',challenge.title),node('p',challenge.prompt,'reading-text'));
+ section.append(node('p','Challenge','card-label'),node('h1',challenge.title),node('p',challenge.prompt,'reading-text'));
  const examples={72:'A cold cup. A chair pulled out. A coat still hanging. A second plate. The porch light at noon.',91:'I turn between your fingers. You press me into the lock. By morning I am under the mat.',74:'Your handwriting on the freezer bag / still tells me when to eat.',29:'I rinse the clean glass twice / and listen for the car.',45:'Rain on the roof / boots by the door / your hand on the rail / then gone.'};
  if(examples[challenge.number]){const example=node('details');example.append(node('summary','See an example'),node('p',examples[challenge.number]));section.append(example);}
  const lesson=lessonById.get(challenge.lessonId);
