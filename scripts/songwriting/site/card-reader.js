@@ -66,6 +66,7 @@ function restoreSavedIndex(saved,cards=readingCards){
 }
 let challengeView=null,challengePracticeGroup=null;
 let index=0,menuOpen=false;const answers=new Map();
+let lessonListening=false,lessonWaiting=false;
 let hapticsEnabled=true;try{hapticsEnabled=localStorage.getItem('songwriting-haptics')!=='off';}catch{}
 function tactile(moment){
  if(!hapticsEnabled||typeof navigator.vibrate!=='function'||document.hidden)return;
@@ -75,17 +76,35 @@ function tactile(moment){
 
 try{index=restoreSavedIndex(JSON.parse(localStorage.getItem(storageKey)));}catch{}
 const cardReader=createRecordedCardReader(window.Audio);
-function stopReading(){cardReader.stop();}
+function stopReading(){cardReader.stop();document.querySelectorAll('.spoken-word.speaking').forEach(word=>word.classList.remove('speaking'));}
+// Apply timings only when they belong to this exact recording and text.
+function timedWords(element,spoken,from,timings){
+ element.querySelectorAll('.spoken-word').forEach(word=>word.replaceWith(...word.childNodes));element.normalize();
+ const walker=document.createTreeWalker(element,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ let position=from;const result=[];
+ for(const textNode of nodes){const value=textNode.nodeValue;const fragment=document.createDocumentFragment();let last=0;for(const match of value.matchAll(/[\p{L}\p{N}]+(?:[’'][\p{L}]+)*/gu)){const offset=position+match.index;const timing=timings.find(t=>t.offset===offset);if(!timing)continue;fragment.append(document.createTextNode(value.slice(last,match.index)));const span=node('span',match[0],'spoken-word');span.dataset.start=timing.start;span.dataset.end=timing.end;fragment.append(span);result.push(span);last=match.index+match[0].length;}fragment.append(document.createTextNode(value.slice(last)));position+=value.length;textNode.replaceWith(fragment);}
+ return result;
+}
+function startCardAudio(card){
+ const speech=cardSpeechText(card),recording=CardAudio[card.id];const entry=typeof CardWordTimings==='undefined'?null:CardWordTimings[card.id];let spans=[];
+ if(entry&&entry.text===speech&&entry.src===recording?.src){
+  const title=document.getElementById('slideTitle'),body=document.querySelector('.reading-text');
+  spans=timedWords(title,speech,0,entry.words);spans.push(...timedWords(body,speech,card.title.trim().length+(/[.!?]$/.test(card.title.trim())?1:2),entry.words));
+  let pos=speech.indexOf(card.text)+card.text.length;document.querySelectorAll('.reader-choices button').forEach((choice,i)=>{const start=speech.indexOf(card.options[i],pos);if(start>=0){spans.push(...timedWords(choice,speech,start,entry.words));pos=start+card.options[i].length;}});
+ }
+ let current=null;cardReader.play(speech,recording?.text===speech?recording.src:null,{onTime(time){const next=spans.find(span=>time>=Number(span.dataset.start)&&time<Number(span.dataset.end))||null;if(next!==current){current?.classList.remove('speaking');next?.classList.add('speaking');current=next;}},onEnd(){current?.classList.remove('speaking');if(!lessonListening)return;const next=readingCards[index+1];if(card.kind==='check'||(card.id.endsWith(':body')&&(card.slideId==='practice'||(card.sectionType==='challenge'&&['assignment','finish','brainstorm','observe','lens','intention'].includes(card.slideId))))){lessonListening=false;lessonWaiting=true;render();return;}if(next?.groupId===card.groupId){index++;render();startCardAudio(next);}else lessonListening=false;}});
+}
+
 function render(){
  stopReading();const main=document.getElementById('main');main.replaceChildren();
- if(challengeView!==null){renderChallenges(main);return;}
+ if(challengeView!==null){lessonListening=false;lessonWaiting=false;renderChallenges(main);return;}
  const card=readingCards[index],week=weekById.get(card.groupId);
  document.body.dataset.tone=card.label==='Keep this'?'takeaway':card.kind==='example'?'example':card.kind==='overview'?'intro':card.sectionType==='challenge'?'challenge':'idea';
- const header=node('header','','reader-header');header.append(button(menuOpen?'Close':'Weeks',()=>{menuOpen=!menuOpen;render();},'quiet'));
- const listen=button('Listen',()=>{
-  if(cardReader.active){stopReading();return;}
-  const text=cardSpeechText(card),recording=CardAudio[card.id];
-  cardReader.play(text,recording?.text===text?recording.src:null);
+ const header=node('header','','reader-header');header.append(button(menuOpen?'Close':'Weeks',()=>{lessonListening=false;lessonWaiting=false;menuOpen=!menuOpen;render();},'quiet'));
+ const listen=button(lessonWaiting?'Continue':'Listen',()=>{
+  if(cardReader.active){lessonListening=false;lessonWaiting=false;stopReading();return;}
+  if(lessonWaiting){lessonWaiting=false;const next=readingCards[index+1];if(next?.groupId===card.groupId){index++;lessonListening=true;render();startCardAudio(next);}return;}
+  lessonListening=true;startCardAudio(card);
  },'quiet');if(!menuOpen)header.append(listen);main.append(header);
  if(menuOpen){
   const menu=node('section','','reader-menu');menu.append(node('h1','Choose a week.'));
@@ -104,10 +123,10 @@ function render(){
  sheet.append(node('span',cardLabel,'card-label'));
  const title=node('h1',card.title);title.tabIndex=-1;title.id='slideTitle';sheet.append(title);
  if(card.visual){const image=node('img','','reading-image');image.src=card.visual.image+'?v=learning-colors-1';image.alt=card.visual.alt;image.width=320;image.height=160;image.draggable=false;sheet.append(image);}
- const text=node('p','',card.kind==='example'?'reading-text example-text':'reading-text');appendReadingText(text,card.text,card.lessonId);sheet.append(text);
+ const text=node('p','',card.kind==='example'?'reading-text example-text':'reading-text');text.textContent=card.text;sheet.append(text);
  if(card.kind==='overview'&&card.lessonTitles?.length){const heading=node('p',week?'Lessons and reminders this week':'In the final review','overview-heading');sheet.append(heading);const list=node('ul','','overview-list');for(const lessonTitle of card.lessonTitles)list.append(node('li',lessonTitle));sheet.append(list);}
  if(card.kind==='check'){
- const choices=node('div','','reader-choices');card.options.forEach((option,i)=>{const choice=button('',()=>{const first=answers.get(card.id)!==i;answers.set(card.id,i);if(first&&i===card.answer)tactile('correct');render();});appendReadingText(choice,option,card.lessonId);choice.setAttribute('aria-pressed',String(answers.get(card.id)===i));choices.append(choice);});sheet.append(choices);
+ const choices=node('div','','reader-choices');card.options.forEach((option,i)=>{const choice=button('',()=>{const first=answers.get(card.id)!==i;answers.set(card.id,i);if(first&&i===card.answer)tactile('correct');render();});choice.textContent=option;choice.setAttribute('aria-pressed',String(answers.get(card.id)===i));choices.append(choice);});sheet.append(choices);
  if(answers.has(card.id))sheet.append(node('p',answers.get(card.id)===card.answer?'Yes. Turn the card to see why.':'Turn the card to explore why.','answer-note'));
  }
  stage.append(sheet);enableCardSwipe(stage,sheet);
@@ -119,13 +138,13 @@ function render(){
  const progress=node('div','','reader-progress');progress.setAttribute('aria-hidden','true');
  const sections=[...new Set(groupCards.map(item=>item.sectionId))];const currentSection=sections.indexOf(card.sectionId);
  sections.forEach((sectionId,i)=>{const segment=node('span','','progress-segment');const fill=node('span');const sectionCards=groupCards.filter(item=>item.sectionId===sectionId);const step=sectionCards.findIndex(item=>item.id===card.id);fill.style.width=(i<currentSection?100:i===currentSection?(step+1)/sectionCards.length*100:0)+'%';segment.append(fill);progress.append(segment);});stage.prepend(progress);
- main.append(stage);const status=node('p','','reader-status');status.setAttribute('role','status');main.append(status);cardReader.subscribe((phase,message)=>{listen.dataset.playback=phase;listen.setAttribute('aria-pressed',String(phase==='speaking'));listen.textContent=phase==='starting'||phase==='speaking'?'Stop':'Listen';if(message||status.dataset.audio==='true'){status.textContent=message;status.dataset.audio=String(Boolean(message));}});
+ main.append(stage);const status=node('p','','reader-status');status.setAttribute('role','status');main.append(status);cardReader.subscribe((phase,message)=>{if(phase==='error'){lessonListening=false;lessonWaiting=false;}listen.dataset.playback=phase;listen.setAttribute('aria-pressed',String(phase==='speaking'));listen.textContent=phase==='starting'||phase==='speaking'?'Stop':lessonWaiting?'Continue':'Listen';if(message||status.dataset.audio==='true'){status.textContent=message;status.dataset.audio=String(Boolean(message));}});
  if(card.kind==='overview')status.textContent='The challenge and lesson path are together here. Your place is saved.';
  try{localStorage.setItem(storageKey,JSON.stringify({version:2,id:card.id,weekId:card.groupId}));}catch{status.textContent='Your place cannot be saved in this browser.';}
 }
-function changeSlide(delta){if(menuOpen)return;const next=index+delta;if(next<0)return;const old=readingCards[index];index=next>=readingCards.length?0:next;const current=readingCards[index];if(current.lessonId!==old.lessonId)tactile('lesson');else if(delta>0&&current.label==='Keep this')tactile('takeaway');render();const card=document.querySelector('.reading-card');card.classList.add(delta>0?'card-enter-next':'card-enter-previous');document.getElementById('slideTitle').focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});}
+function changeSlide(delta){lessonListening=false;lessonWaiting=false;if(menuOpen)return;const next=index+delta;if(next<0)return;const old=readingCards[index];index=next>=readingCards.length?0:next;const current=readingCards[index];if(current.lessonId!==old.lessonId)tactile('lesson');else if(delta>0&&current.label==='Keep this')tactile('takeaway');render();const card=document.querySelector('.reading-card');card.classList.add(delta>0?'card-enter-next':'card-enter-previous');document.getElementById('slideTitle').focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});}
 document.addEventListener('keydown',event=>{if(menuOpen||challengeView!==null||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||event.target.closest('button,input,select,textarea,[contenteditable="true"]'))return;if(['ArrowRight','ArrowLeft'].includes(event.key)){event.preventDefault();changeSlide(event.key==='ArrowRight'?1:-1);}});
-window.addEventListener('pagehide',stopReading);document.addEventListener('visibilitychange',()=>{if(document.hidden)stopReading();});
+window.addEventListener('pagehide',()=>{lessonListening=false;stopReading();});document.addEventListener('visibilitychange',()=>{if(document.hidden&&!lessonListening)stopReading();});
 function enableCardSwipe(surface,card=surface){
  let gesture=null,lastTouch=-Infinity;
  const interactive=target=>target?.closest('button,a,input,select,textarea,summary,details,[contenteditable="true"]');

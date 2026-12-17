@@ -18,7 +18,7 @@ previous = current.resolve()
 assert previous.is_relative_to(root / 'releases')
 release = root / 'releases' / ('iphone-' + sha) / 'site'
 allowed = {'challenges.js', 'index.html', 'reader.css', 'lessons.js', 'reading-support.js', 'read-aloud.js',
-           'card-reader.js', 'card-audio.js', 'workshop.css', 'lesson-app.js', 'lesson-view.js', 'narration.js'}
+           'card-reader.js', 'card-audio.js', 'card-word-timings.js', 'workshop.css', 'lesson-app.js', 'lesson-view.js', 'narration.js'}
 
 def health():
     for url in ['https://practica.jpagan.com/health', 'https://quotespeak.jpagan.com/health/', 'https://jpagan.com']:
@@ -48,6 +48,8 @@ with tempfile.NamedTemporaryFile(suffix='.tar.gz') as download:
             count += 1
     assert count >= 291, 'Incomplete source archive'
 assert 'card-audio.js' in (release / 'index.html').read_text()
+assert 'card-word-timings.js' in (release / 'index.html').read_text()
+assert (release / 'card-word-timings.js').is_file()
 assert len(list((release / 'audio').glob('*.mp3'))) >= 271
 next_link = root / ('next-' + sha)
 next_link.symlink_to(release)
@@ -55,6 +57,8 @@ os.replace(next_link, current)
 try:
     with urllib.request.urlopen('https://songwriting.jpagan.com/index.html?release=' + sha, timeout=30) as response:
         assert response.read() == (release / 'index.html').read_bytes()
+    with urllib.request.urlopen('https://songwriting.jpagan.com/card-word-timings.js?release=' + sha, timeout=30) as response:
+        assert response.read() == (release / 'card-word-timings.js').read_bytes()
     sample = sorted((release / 'audio').glob('*.mp3'))[0]
     request = urllib.request.Request('https://songwriting.jpagan.com/audio/' + sample.name, headers={'Range': 'bytes=0-1023'})
     with urllib.request.urlopen(request, timeout=30) as response:

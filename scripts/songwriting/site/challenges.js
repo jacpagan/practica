@@ -103,9 +103,28 @@ function renderChallenges(main) {
  const challenge=ExtraChallenges[challengeView];
  if(!challenge)return;
  section.append(button(challengeView>=0&&challengePracticeGroup?'More practice':'All challenges',()=>{challengeView=challengePracticeGroup?-2:-1;render();window.scrollTo(0,0);},'quiet'));
- section.append(node('p','Challenge','card-label'),node('h1',challenge.title),node('p',challenge.prompt,'reading-text'));
+ const heading=node('h1',challenge.title),prompt=node('p',challenge.prompt,'reading-text');
+ section.append(node('p','Challenge','card-label'),heading,prompt);
+ const status=node('p','','reader-status');status.setAttribute('role','status');section.append(status);
+ let activeButton=null;const controls=[];
+ function addListen(label,entry,speech,parts,parent){
+  if(!entry||entry.text!==speech)return;
+  const control=button(label,()=>{
+   if(cardReader.active){const same=activeButton===control;lessonListening=false;stopReading();if(same)return;}
+   const spans=parts.flatMap(([element,offset])=>timedWords(element,speech,offset,entry.words));let current=null;activeButton=control;lessonListening=true;
+   cardReader.subscribe((phase,message)=>{if(phase==='error')lessonListening=false;for(const item of controls){item.button.textContent=item.button===activeButton&&(phase==='starting'||phase==='speaking')?'Stop':item.label;item.button.setAttribute('aria-pressed',String(item.button===activeButton&&phase==='speaking'));}status.textContent=message||'';});
+   cardReader.play(speech,entry.src,{onTime(time){const next=spans.find(word=>time>=Number(word.dataset.start)&&time<Number(word.dataset.end))||null;if(next!==current){current?.classList.remove('speaking');next?.classList.add('speaking');current=next;}},onEnd(){current?.classList.remove('speaking');lessonListening=false;}});
+  },'quiet');controls.push({button:control,label});parent.append(control);
+ }
+ const entry=typeof CardWordTimings==='undefined'?null:CardWordTimings['extra-challenge:'+challengeView];
+ const speech=challenge.title+(/[.!?]$/.test(challenge.title)?' ':'. ')+challenge.prompt;
+ addListen('Listen',entry,speech,[[heading,0],[prompt,speech.indexOf(challenge.prompt)]],header);
  const examples={72:'A cold cup. A chair pulled out. A coat still hanging. A second plate. The porch light at noon.',91:'I turn between your fingers. You press me into the lock. By morning I am under the mat.',74:'Your handwriting on the freezer bag / still tells me when to eat.',29:'I rinse the clean glass twice / and listen for the car.',45:'Rain on the roof / boots by the door / your hand on the rail / then gone.'};
- if(examples[challenge.number]){const example=node('details');example.append(node('summary','See an example'),node('p',examples[challenge.number]));section.append(example);}
+ if(examples[challenge.number]){
+  const example=node('details'),exampleText=node('p',examples[challenge.number]);example.append(node('summary','See an example'),exampleText);section.append(example);
+  const exampleEntry=typeof CardWordTimings==='undefined'?null:CardWordTimings['extra-example:'+challenge.number];
+  addListen('Listen to example',exampleEntry,examples[challenge.number],[[exampleText,0]],example);
+ }
  const lesson=lessonById.get(challenge.lessonId);
  const target=readingCards.findIndex(c=>c.lessonId===challenge.lessonId&&c.sectionType==='lesson');
  if(lesson&&target>=0)section.append(button('Read · '+lesson.title,()=>{challengeView=null;menuOpen=false;index=target;render();window.scrollTo(0,0);},'lesson-link'));

@@ -12,3 +12,5 @@ button{font:inherit;color:inherit;cursor:pointer;min-height:48px;border:0;border
 .reading-stage{touch-action:pan-y pinch-zoom}
 .is-dragging{-webkit-user-select:none;user-select:none}
 .more-practice{align-self:flex-start;margin:0 0 8px;padding:8px 4px;color:var(--muted);font-size:.9375rem;font-weight:650;text-decoration:underline;text-underline-offset:4px}
+
+.spoken-word.speaking { background: #ffe27a; color: #201a0b; border-radius: .18em; box-shadow: 0 0 0 .12em #ffe27a; }

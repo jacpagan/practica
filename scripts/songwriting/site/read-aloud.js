@@ -28,12 +28,16 @@ function createRecordedCardReader(AudioClass,timers={setTimeout:(fn,ms)=>setTime
  let active=null,generation=0,timeout=null,notify=()=>{};
  const clear=()=>{if(timeout!==null)timers.clearTimeout(timeout);timeout=null;};
  function stop(){generation++;clear();const old=active;active=null;if(old){old.pause();old.removeAttribute('src');old.load();}notify('idle','');}
- function play(text,url){
+ function play(text,url,callbacks={}){
   stop();if(!AudioClass||!url){notify('error','Audio for this card is unavailable. Please refresh the page.');return;}
   const ticket=generation;const audio=new AudioClass(url);active=audio;audio.preload='auto';
   const fail=()=>{if(ticket!==generation)return;stop();notify('error','Audio could not load. Check your connection and tap Listen again.');};
   audio.onplaying=()=>{if(ticket!==generation)return;clear();notify('speaking','');};
-  audio.onended=()=>{if(ticket!==generation)return;clear();active=null;notify('idle','');};
+  audio.ontimeupdate=()=>{if(ticket===generation)callbacks.onTime?.(audio.currentTime);};
+  if(callbacks.onTime&&typeof requestAnimationFrame==='function'){
+   const tick=()=>{if(ticket!==generation||active!==audio)return;callbacks.onTime(audio.currentTime);requestAnimationFrame(tick);};requestAnimationFrame(tick);
+  }
+  audio.onended=()=>{if(ticket!==generation)return;clear();active=null;notify('idle','');callbacks.onEnd?.();};
   audio.onerror=fail;notify('starting','');timeout=timers.setTimeout(fail,15000);
   try{const promise=audio.play();promise?.catch(()=>{if(ticket!==generation)return;stop();notify('error','Audio was blocked. Tap Listen again and check your volume.');});}catch{fail();}
  }
