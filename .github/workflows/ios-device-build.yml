@@ -5,7 +5,11 @@ on:
   push:
     branches: [codex/drumming-instrument]
     paths:
-      - apps/ios/**
+      - apps/ios/PracticaCapture/**
+      - apps/ios/Sources/**
+      - apps/ios/Tests/**
+      - apps/ios/Package.swift
+      - apps/ios/PracticaCapture.xcodeproj/**
       - .github/workflows/ios-device-build.yml
   workflow_dispatch:
 

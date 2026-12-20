@@ -18,7 +18,27 @@ No microphone recording, strike detector, absolute-height engine, symmetry score
 
 ## Build and run
 
-1. Use a Mac with full Xcode and an iOS SDK compatible with the target phone's installed OS. This machine currently has Command Line Tools and Swift 5.8.1, but no full Xcode; the app has **not** been type-checked, built, signed, or run against an iOS SDK here.
+The unsigned arm64 device build and all five core tests passed on hosted Xcode 27.1: [build evidence](https://github.com/jacpagan/practica/actions/runs/50590514471). The downloaded package's checksum was verified locally. Signing, phone installation and physical measurement validation remain pending.
+
+### Install using the existing Ventura Mac
+
+The branch's `iPhone development package` workflow builds using GitHub's standard `xcode-27` runner. Compute is free for this existing public repository. The unsigned package artifact expires after one day; retain the downloaded copy locally. No Apple credentials are sent to GitHub. The package requires personal signing before iOS can install it.
+
+AltServer 1.8.7 was downloaded from the official AltStore site, verified by `codesign` and Gatekeeper as a notarized application, installed in `/Applications`, and launched on the owner's Ventura Mac. AltServer's direct IPA installation uses an Apple-issued personal development certificate. Phone/OS compatibility and Apple authentication still require an actual installation attempt.
+
+1. Connect and unlock the iPhone, accepting Trust if prompted.
+2. Hold Option while opening AltServer's menu-bar menu, choose **Sideload .ipa**, and select the phone. Select the downloaded `PracticaCapture.ipa`.
+3. Enter the Apple Account and any verification code directly in AltServer. Never put credentials into a chat, workflow, repository or build log.
+4. Complete the personal developer trust and Developer Mode prompts on the phone, restart if requested, then open Práctica Capture and allow camera access.
+5. Capture and replay can run locally without signing into the Práctica backend. Sync separately requires the existing authenticated development API; production has not been enabled or deployed.
+
+Free personal signing has a seven-day refresh limit. Re-sign/reinstall over the same app identity to renew it; do not delete the app as a refresh step, because its local observations belong to that installation. Ongoing refresh and retention behavior remain part of device validation.
+
+Sources: [AltServer installation guide](https://faq.altstore.io/altstore-classic/how-to-install-altstore-macos), [direct IPA menu implementation](https://github.com/altstoreio/AltStore/blob/main/AltServer/AppDelegate.swift), [free-signing limitations](https://faq.altstore.io/altstore-classic/your-altstore).
+
+### Build using local Xcode on a compatible Mac
+
+1. Use a Mac with full Xcode and an iOS SDK compatible with the target phone's installed OS. The owner's Ventura Mac has Command Line Tools only; the device build was performed on a hosted Mac instead.
 2. Open `PracticaCapture.xcodeproj`. Select the `PracticaCapture` app target, your signing team, and a unique development bundle identifier if needed. The project declares iOS 16 as its deployment minimum; compatibility is pending an actual Xcode build.
 3. Select the physical iPhone and run. Grant camera access. The owner's reported initial device is iPhone 17 on iOS 27.2.1; neither report was independently verified. Compatible Xcode availability is unresolved.
 4. In the isolated backend environment, enable `PRACTICA_DRUMMING_ENABLED=true` and apply its additive migration. Enter the **development server's HTTPS origin** in Account. There is no production server default. HTTP addresses, embedded credentials, and redirects are refused; for device testing use a trusted HTTPS development origin.

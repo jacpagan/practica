@@ -4,7 +4,7 @@ Status: experimental foundation on `codex/drumming-instrument`, based on inspect
 
 ## Implemented foundation
 
-- Native SwiftUI/AVFoundation capture source with camera preview, experimental tip initialization/tracking, configurable live guides/trails/metronome, optional video recording, local measurement retention and authenticated sync. Front camera defaults for visible live feedback; rear camera remains available for capture experiments. Switching clears calibration/tracking and is blocked during capture. Physical-height numbers and motion interruption alerts remain gated. The source has not yet been compiled against the iOS SDK or exercised on an iPhone.
+- Native SwiftUI/AVFoundation capture source with camera preview, experimental tip initialization/tracking, configurable live guides/trails/metronome, optional video recording, local measurement retention and authenticated sync. Front camera defaults for visible live feedback; rear camera remains available for capture experiments. Switching clears calibration/tracking and is blocked during capture. Physical-height numbers and motion interruption alerts remain gated. The arm64 device build has now passed hosted Xcode 27.1 compilation; signing and iPhone execution remain pending.
 - Dependency-free Swift measurement/template baseline core and deterministic tests. The current sampled observation history is approximately 5 Hz per hand and cannot establish continuous high-speed trajectory or strike accuracy.
 - Feature-gated `POST/GET /api/drumming-sessions/` using existing accounts and archive ownership. A measurements-only capture creates one existing `Session`; a preserved recording receives its measurement relation without a second history entry.
 - Globally unique capture UUID, immutable normalized-payload retry identity, transaction rollback on collision, and post-lock retry recheck for retained recordings. Finite coordinate/time validation, explicit missingness, unsupported-height rejection, 8 MiB JSON limit, sample-count bounds and metadata bounds.
@@ -24,9 +24,10 @@ These are software checks on this branch, not physical measurement evidence. The
 | Existing core-loop regression gate and frontend unit/build checks | PASS: `bash scripts/test-core-loop.sh`, 126 backend tests, 38 frontend unit tests, Vite production build |
 | Focused browser drumming/retention/disabled-mode checks | PASS: `npm run test:e2e -- drumming.spec.ts`, 4 tests on final owner-control/disabled-mode code. Earlier combined run also passed all 3 existing `drums.spec.ts` tests |
 | Changed Python lint and migration consistency | PASS: Ruff on all changed Python; `python manage.py makemigrations --check --dry-run` reports no changes |
-| Pure Swift core tests | PASS: `bash apps/ios/scripts/test-core.sh`, 5 compiled core behavior tests using portable assertions; XCTest/iOS SDK unavailable |
+| Pure Swift core tests | PASS: `bash apps/ios/scripts/test-core.sh`, 5 compiled core behavior tests using portable assertions locally; all 5 also passed hosted XCTest |
 | Offline CSV evaluator tests | PASS: `python -m unittest discover -s scripts/drumming -p 'test_*.py'`, 3 tests with synthetic calculator inputs only |
-| Native iOS SDK compilation, signing and install | NOT RUN: full Xcode is unavailable in the inspected local environment |
+| Native iOS SDK compilation | PASS: hosted Xcode 27.1 arm64 device build and all 5 Swift core tests; [run 50590514471](https://github.com/jacpagan/practica/actions/runs/50590514471). Downloaded IPA checksum verified; minimum iOS 16.0 |
+| Native signing and phone install | PENDING: notarized AltServer 1.8.7 installed and launched on the owner's Ventura Mac; device connection and personal Apple Account signing require owner interaction |
 | Real iPhone capture, retention, sync and recovery | NOT RUN: owner-reported iPhone 17 / iOS 27.2.1 has not been inspected |
 | Independent height, timing, tracking, latency and thermal validation | NOT RUN: no independent reference dataset or experimental report exists |
 
@@ -44,7 +45,7 @@ The evaluator describes aggregate and per-session counts, missingness, coverage,
 
 ## Remaining readiness gates
 
-1. Compile and sign the native target with a compatible full Xcode environment; inspect actual phone/OS identifiers and runtime camera formats. Confirm capture, permission failures, storage errors, interruption/relaunch recovery, account switching, retry and replay on that device.
+1. Complete personal signing and install the successfully compiled native package; inspect actual phone/OS identifiers and runtime camera formats. Confirm capture, permission failures, storage errors, interruption/relaunch recovery, account switching, retry and replay on that device.
 2. Establish and calibrate independent spatial/contact-time references; acquire a separate development dataset and locked held-out owner dataset using unmodified sticks and the approved single frontal runtime camera.
 3. Prove or reject the ±0.25 inch, ±5 ms and ≤100 ms requirements together with the per-hand/time-window coverage gates in [acceptance-matrix.md](acceptance-matrix.md). No algorithm or UI label can waive those experiments.
 4. Implement validated numerical heights, strike detection, symmetry, fluidity descriptors, interruption alerts and endurance analysis only from evidence that supports their definitions. Preserve unavailable values and failed observations.
