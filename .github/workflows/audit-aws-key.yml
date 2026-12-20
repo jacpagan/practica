@@ -18,6 +18,7 @@ jobs:
   audit:
     name: Audit Key Usage
     runs-on: ubuntu-latest
+    environment: production
     permissions:
       id-token: write
       contents: read

@@ -1,8 +1,10 @@
 from django.contrib.auth.models import User
+from django.contrib.auth.password_validation import validate_password
 from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 from django.core.files.storage import default_storage
+from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 from .models import (
     Profile, Session, Chapter, VideoFeedback,
@@ -118,6 +120,11 @@ class RegisterSerializer(serializers.Serializer):
         return normalized
 
     def validate(self, attrs):
+        try:
+            validate_password(attrs.get('password', ''), user=User(username=attrs.get('username', '')))
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError({'password': exc.messages}) from exc
+
         invite_code = attrs.get('invite_code', '')
         invite = SignupInviteCode.objects.filter(code__iexact=invite_code).order_by('-created_at').first()
         reviewer_invite = None

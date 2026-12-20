@@ -3,10 +3,15 @@ name: Debug Prod via SSM
 on:
   workflow_dispatch:
     inputs:
-      command:
-        description: "Shell command to run on production instance"
+      operation:
+        description: "Read-only production diagnostic"
         required: true
-        default: "hostname && pwd && ls -la /opt/practica | tail -n 20"
+        type: choice
+        options:
+          - host_status
+          - container_status
+          - disk_status
+        default: host_status
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
@@ -29,10 +34,15 @@ jobs:
         id: send
         env:
           INSTANCE_ID: ${{ secrets.INSTANCE_ID }}
-          COMMAND: ${{ github.event.inputs.command }}
+          OPERATION: ${{ inputs.operation }}
         run: |
-          ESCAPED=$(printf '%s' "$COMMAND" | sed 's/\\/\\\\/g; s/"/\\"/g')
-          PARAMS="{\"commands\":[\"$ESCAPED\"]}"
+          case "$OPERATION" in
+            host_status) COMMAND='hostname && uptime' ;;
+            container_status) COMMAND='cd /opt/practica && docker compose -f docker-compose.prod.yml ps --format json' ;;
+            disk_status) COMMAND='df -h / /opt' ;;
+            *) echo "Unsupported diagnostic operation" >&2; exit 2 ;;
+          esac
+          PARAMS=$(python3 -c 'import json,sys; print(json.dumps({"commands":[sys.argv[1]]}))' "$COMMAND")
           CMD_ID=$(aws ssm send-command \
             --instance-ids "$INSTANCE_ID" \
             --document-name "AWS-RunShellScript" \

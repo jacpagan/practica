@@ -11,7 +11,7 @@ class AuthOnboardingTests(APITestCase):
             '/api/auth/register/',
             {
                 'username': 'new-user',
-                'password': 'pass1234',
+                'password': 'Violet-River-72!Cedar',
                 'display_name': 'New User',
             },
             format='json',
@@ -25,7 +25,7 @@ class AuthOnboardingTests(APITestCase):
             '/api/auth/register/',
             {
                 'username': 'new-user',
-                'password': 'pass1234',
+                'password': 'Violet-River-72!Cedar',
                 'display_name': 'New User',
                 'invite_code': 'NOTREAL',
             },
@@ -42,7 +42,7 @@ class AuthOnboardingTests(APITestCase):
             '/api/auth/register/',
             {
                 'username': 'new-user',
-                'password': 'pass1234',
+                'password': 'Violet-River-72!Cedar',
                 'display_name': 'New User',
                 'invite_code': 'DRUMS123',
             },
@@ -61,7 +61,7 @@ class AuthOnboardingTests(APITestCase):
             '/api/auth/register/',
             {
                 'username': 'new-user',
-                'password': 'pass1234',
+                'password': 'Violet-River-72!Cedar',
                 'display_name': 'New User',
                 'invite_code': invite.code,
             },

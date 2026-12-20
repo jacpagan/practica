@@ -109,7 +109,7 @@ class ReviewerInviteApiTests(APITestCase):
             '/api/auth/register/',
             {
                 'username': 'new-reviewer',
-                'password': 'pass1234',
+                'password': 'Violet-River-72!Cedar',
                 'display_name': 'New Reviewer',
                 'invite_code': 'TRUSTED123',
             },
