@@ -145,11 +145,13 @@ class Session(models.Model):
     STATUS_PROCESSING = 'processing'
     STATUS_READY = 'ready'
     STATUS_FAILED = 'failed'
+    STATUS_MEASUREMENTS = 'measurements'
     STATUS_CHOICES = [
         (STATUS_UPLOADED, 'Uploaded'),
         (STATUS_PROCESSING, 'Processing'),
         (STATUS_READY, 'Ready'),
         (STATUS_FAILED, 'Failed'),
+        (STATUS_MEASUREMENTS, 'Measurements only'),
     ]
 
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='sessions', null=True, blank=True)
@@ -190,6 +192,27 @@ class Session(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class DrummingMeasurement(models.Model):
+    """Experimental observations attached to the existing private session archive."""
+
+    session = models.OneToOneField(Session, on_delete=models.CASCADE, related_name='drumming_measurement')
+    client_session_id = models.UUIDField(unique=True)
+    started_at = models.DateTimeField()
+    duration_seconds = models.FloatField()
+    bpm = models.PositiveSmallIntegerField()
+    capture_metadata = models.JSONField(default=dict)
+    calibration = models.JSONField(default=dict)
+    observations = models.JSONField(default=list)
+    strikes = models.JSONField(default=list)
+    sample_count = models.PositiveIntegerField(default=0)
+    candidate_count = models.PositiveIntegerField(default=0)
+    payload_digest = models.CharField(max_length=64)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-started_at', '-id']
 
 
 class SessionAsset(models.Model):

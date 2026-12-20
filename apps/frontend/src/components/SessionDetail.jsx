@@ -7,6 +7,7 @@ import useSessionDetailEditActions from '../hooks/useSessionDetailEditActions'
 import useSessionDetailMediaActions from '../hooks/useSessionDetailMediaActions'
 import VideoScrubBar from './VideoScrubBar'
 import { readVideoFitMode, saveVideoFitMode } from '../recordPrefs'
+import DrummingSessionDetail from './DrummingSessionDetail'
 
 const THREAD_SLIDE_TRANSITION_MS = 280
 const CONTROLS_HIDE_MS = 2600
@@ -1291,4 +1292,13 @@ function SessionDetail({
   )
 }
 
-export default SessionDetail
+export default function SessionDetailView(props) {
+  const [recordingActions, setRecordingActions] = useState(false)
+  useEffect(() => setRecordingActions(false), [props.session?.id])
+  if (!props.session?.drumming_measurement) return <SessionDetail {...props} />
+  if (recordingActions) return <>
+    <button type="button" onClick={() => setRecordingActions(false)} className="fixed right-4 top-4 z-50 rounded-full bg-white px-4 py-2 text-sm text-gray-950">Observations</button>
+    <SessionDetail {...props} />
+  </>
+  return <DrummingSessionDetail key={props.session.id} {...props} onOpenRecordingActions={props.session.video_file ? () => setRecordingActions(true) : null} />
+}

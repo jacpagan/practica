@@ -1,0 +1,70 @@
+# Práctica drumming: acceptance and validation matrix
+
+Status: proposed protocol. **Every physical-device and measurement-performance row is NOT RUN.** The software foundation can pass unit/integration checks while the instrument remains unvalidated. Test counts and software results belong in the implementation validation report; they must not be substituted for the physical evidence below.
+
+## Definitions and locked protocol
+
+The operating setup is one pad, two unmodified sticks, matched grip and a single frontal runtime camera. The owner is the initial test population; no result generalizes to other people, devices, sticks, pads or lighting without new evidence. Verify the owner-reported iPhone 17 / iOS 27.2.1 against actual device/build identifiers before capture. Record lens, camera mode, resolution, exposure, frame timestamps, ambient lighting, pad geometry and camera distance/angle for every attempt.
+
+Define physical tip height as vertical distance from the pad's strike plane to a specified point on the stick tip in world coordinates. The reference must observe that same point; a colored tape marker elsewhere on a stick is not interchangeable. Define strike time as first physical contact at the pad, as detected by the independent reference—not maximum blur, an arbitrary video frame, or the loudest audio peak. Define hand by drummer left/right, independent of image mirroring. Define live latency from the physical event/exposure represented by an overlay to the corresponding visible display update; CPU processing duration alone is not end-to-end latency.
+
+Before tuning, lock the metric definitions, allowed operating envelope, matching tolerances, test conditions, exclusions, algorithm/version, confidence threshold, randomization and statistical analysis. Separate a development dataset from a held-out test set by whole session/day. No frames from the same take may appear in both sets. Retain unsuccessful captures, lost tracks and invalid calibrations in the attempt ledger.
+
+## Independent reference setup
+
+Use a calibrated external high-speed side/stereo view or equivalent position reference for 3D height, and a contact sensor/DAQ or independently validated contact-time reference for strikes. This equipment is for testing, not a runtime product requirement. Reference and app clocks need a common observable synchronization signal before and after each take; estimate offset and drift rather than aligning outputs to hide errors. Evaluate acoustic travel and onset definition separately if app timing later uses audio.
+
+Proposed reference expanded uncertainties (approximately 95% coverage) are ≤0.05 inch for height and ≤1 ms for strike time. These are reference-rig requirements, not established capabilities. Establish them with traceable scale dimensions, spatial calibration residuals, timestamp/exposure behavior, synchronization drift, sensor delay and repeated measurements. Stop precision acceptance if the reference uncertainty is unknown or consumes too much of the product budget. Manual annotation agreement is necessary but cannot alone prove reference accuracy.
+
+Begin with a feasibility set of at least 10 short sessions to discover failure modes; do not use it for final acceptance. Proposed minimum locked validation set: 30 separately started, calibrated sessions over at least five days, spanning 40/80/120/160/200 BPM, at least three measured lighting conditions, the allowed depth/height envelope, and both easy and difficult backgrounds/occlusions. Use at least 60 seconds of evaluated strokes per short session and collect at least 100 independently matched strikes per hand in every tempo stratum. Add three 30-minute sustained capture trials with a predeclared tempo schedule and a 200 BPM interval in each; these evaluate resource/thermal behavior without requiring one uninterrupted 30-minute 200 BPM performance. Randomize condition order. Repeat only for a predefined invalid-reference reason; report original attempts.
+
+These counts are minimums, not a power calculation or a confidence guarantee. Use the feasibility data to estimate between-session variation and preregister a larger test set when required. Reference instruments and scripted motion can supply controlled subtests, but cannot replace owner matched-grip coverage in the claimed operating setup.
+
+## Statistical analysis and minimum tracking coverage
+
+For height/time errors report signed bias, MAE, RMSE, median, p95, maximum absolute error, exceedance counts/rates and uncertainty intervals. Report results per hand, tempo, lighting, depth and session, with numerator/denominator and excluded intervals. Use session/day clustering for uncertainty—frames and successive strikes are correlated. For example, predeclare a session-cluster bootstrap with 10,000 resamples for 95% intervals; do not count thousands of adjacent frames as thousands of independent experiments. If uncertainty is too wide to establish a gate, the result is inconclusive and requires more independent sessions.
+
+Proposed production gate: ≥95% duration-weighted correct-tip-and-hand tracking coverage **for each hand in each supported session**, ≥90% in every sliding one-second window, and no unflagged missing interval longer than one sixteenth-note period at the tested tempo (75 ms at 200 BPM). Compute coverage over the full scheduled reference timeline including dropped frames, occlusions and rejected candidates; confidence-threshold rejections count as unavailable, not automatically correct. Confidence is accepted only after correctness has been labeled against reference. A sample-only candidate detection percentage cannot satisfy this gate. Invalid calibration makes physical-height output unavailable and cannot be removed from the session denominator to manufacture a pass.
+
+For the approved ±0.25 inch and ±5 ms targets, all returned numeric measurements in the held-out supported envelope must remain within their corresponding limits after accounting for reference uncertainty. Also require the upper 95% confidence bound on p95 absolute error to remain within the target; report the observed maximum and all exceedances. Passing p95 alone does not excuse out-of-tolerance measurements. This protocol demonstrates performance on tested conditions; it does not promise a universal error bound for every future sample. Withhold a production-ready conclusion if either accuracy or coverage fails. A narrower envelope or a changed hardware assumption requires an explicit reviewed requirement revision.
+
+Proposed strike-detection gate: precision and recall each ≥99% per hand and tempo stratum, with uncertainty intervals reported and sufficient independent data to support the conclusion. Match events one-to-one under a locked broad matching window, then evaluate the stricter timing error on matched events. Never discard unmatched events before reporting detection performance or infer the expected alternating hand when the hand is unobservable.
+
+## Acceptance matrix
+
+| ID | Requirement / test | Acceptance evidence and gate | Current status |
+| --- | --- | --- | --- |
+| SW-01 | Existing accounts and workflows | Existing core-loop regression gate passes; legacy upload/playback/share paths unchanged by the addition | Software execution required; no physical inference |
+| SW-02 | Private measurement ingestion | Anonymous access rejected; other owner/staff cannot retrieve/attach measurements; guessed IDs remain private | Focused API tests required |
+| SW-03 | One shared session history | Measurements-only sync creates one Session; preserved clip attaches measurement to its existing Session; replayed request creates no duplicate | Focused API + native retry tests required |
+| SW-04 | Retry conflict/concurrency | Identical UUID/payload returns original resource; altered payload conflicts; concurrent same UUID never duplicates, including retained-clip path | Focused transaction tests required |
+| SW-05 | Honest input/summary | Reject NaN/Infinity, malformed coordinates/times, unexplained absence and unsupported non-null physical heights; server cannot be promoted to validated by client | Focused API tests required |
+| SW-06 | Bounded ingest | Byte/sample/time/metadata limits reject oversized inputs without partial Session creation or exhausting video-upload memory limits | Boundary tests required |
+| SW-07 | Durable local retention | Stop persists observations; termination/relaunch, network errors and full storage produce explicit outcomes; no silent loss or cross-account sync | Device/crash tests NOT RUN |
+| SW-08 | Recording choice | Default measurement retention; explicit recording choice respected locally/server; recording failure is visible; measurement-only history has no phantom playback | API/software checks plus device test NOT RUN |
+| DEV-01 | Native build and device launch | Compatible Xcode compiles/signs target; real iPhone preview, permissions, foreground/background and interruptions exercised | NOT RUN; full Xcode unavailable locally |
+| DEV-02 | Runtime camera capability | Enumerated supported formats; requested mode supported; actual delivered frame intervals/drop counts recorded | NOT RUN |
+| CAL-01 | Quick valid setup | Proposed usability target: median ≤30 seconds after first use across ≥10 setups; known camera movement invalidates geometry | NOT RUN; image-plane prototype is unvalidated |
+| HGT-01 | ±0.25 inch physical height | Independent 3D/reference protocol; per-hand coverage gates; errors/intervals within target including reference uncertainty | NOT RUN; physical heights unavailable |
+| TIM-01 | ±5 ms strike timing | Independent contact reference; locked clock mapping; detection and error gates pass per hand/tempo | NOT RUN; native strike detector unavailable |
+| LAT-01 | ≤100 ms live latency | External simultaneous event/display recording; report distribution and maximum; no observed supported-mode update exceeds 100 ms in short and sustained trials | NOT RUN; processing time is insufficient evidence |
+| TRK-01 | Reliable tip/hand identity | Minimum coverage protocol above; hand swaps and false candidates labeled; disappearance does not create interpolated proof | NOT RUN; only heuristic candidate tracking |
+| CONF-01 | Confidence semantics | Raw similarity labeled heuristic; before probability use, locked reliability bins and correctness curves on held-out observations | NOT RUN; no calibrated probabilities |
+| LIVE-01 | Independent overlays | Toggle tip markers, guide lines, numerical heights, trails, visual metronome and interruption alerts independently; unavailable items explain gate | Device UI test NOT RUN |
+| MET-01 | Metronome reference | 20–200 BPM control; sixteenth intervals correct in deterministic math; actual visual phase/jitter measured against reference | Device precision NOT RUN |
+| INT-01 | Validated motion interruption alerts | Predefine interruption duration/event; on valid coverage, sensitivity ≥95%, ≤1 false alert per 10 minutes; report confidence intervals and latency; suppress when tracking/calibration invalid | NOT RUN; alerts unavailable |
+| REP-01 | Slow replay + synchronized graphs | Known sync events align within a separately allocated ≤5 ms mapping budget; verify original/proxy offsets, 0.25×/0.5×/1× rates, scrubbing and gaps | NOT RUN; media mapping precision unvalidated |
+| SYM-01 | Symmetry | Compare same physical quantity and valid windows for both hands; planted reference asymmetry recovered within propagated uncertainty; no output with unknown hand | NOT RUN |
+| FLU-01 | Objective fluidity descriptors | Predefine descriptors (e.g. motion reversals/trajectory continuity) and sampling/filter effects; repeated reference trajectories produce repeatable results; no blur-to-quality inference | NOT RUN; no technique score |
+| END-01 | Endurance analysis | Compare fixed elapsed windows with tempo/coverage/setup matched; planted degradation recovered; missingness cannot appear as improvement; no physiological fatigue diagnosis | NOT RUN |
+| THM-01 | Sustained performance | Three 30-minute trials; memory/storage/thermal/frame-drop logs; accuracy, coverage and latency gates remain met throughout supported mode | NOT RUN |
+| FAIL-01 | Honest failure behavior | Occlusion, lost seed, moved camera, low light, dropped frame and unavailable format produce explicit unavailable/invalid outcomes and retained failure reasons | Device/reference tests NOT RUN |
+| OPS-01 | Feature gate and safe rollback | Default disabled; enabling affects only isolated environment; compatibility tested for measurements-only rows; disabling preserves observations | Software + isolated recovery rehearsal required |
+| VAL-01 | Independent acceptance report | Reproducible dataset/reference metadata, locked protocol, scripts, per-stratum tables, uncertainties and all failed attempts reviewed by owner | NOT RUN |
+| USE-01 | Measurable practice benefit | Owner compares repeated sessions under the same setup, identifies an evidence-backed correction, and verifies its effect in later practice; record whether decision changed | NOT RUN |
+
+## Reproducible evidence package
+
+A validation report must include the exact app/backend/algorithm versions; calibration and reference versions; device/OS/format/exposure metadata; condition ledger; original observations and independent reference records; clock mapping and drift; data exclusions with reasons; deterministic analysis scripts; per-session/per-stratum errors, missingness and identity failures; latency/thermal traces; confidence intervals; and a clear pass/fail/inconclusive decision for every applicable row.
+
+Synthetic tests may prove timestamp math, serialization, candidate-tracker rejection behavior and graph gap handling. They cannot establish inches, real strike timing, monocular feasibility, real-device frame availability or owner practice benefit. Store the acceptance report as a versioned artifact and invalidate applicable claims after algorithm, calibration, lens/format or operating-envelope changes.

@@ -28,9 +28,10 @@ export default function SessionListItem({ session, onOpen, showSeries = false, h
           onMouseEnter={() => { if (prefetch) prefetchSession(session.id) }}
           className="flex min-w-0 flex-1 items-start gap-3 text-left"
         >
-          <VideoThumbnail session={session} variant="poster" className="relative w-24 h-16 rounded-xl shrink-0" />
+          {session.processing_status === 'measurements' ? <div className="flex h-16 w-24 shrink-0 items-center justify-center rounded-xl bg-gray-100 text-xs text-gray-600">Observations</div> : <VideoThumbnail session={session} variant="poster" className="relative w-24 h-16 rounded-xl shrink-0" />}
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
+              {session.drumming_measurement ? <span className="text-[11px] rounded-full bg-amber-100 px-2 py-1 text-amber-900">Experimental</span> : null}
               {latestLabel ? (
                 <span className="text-[11px] font-medium uppercase tracking-wide bg-gray-900 text-white px-2 py-1 rounded-full">{latestLabel}</span>
               ) : null}

@@ -1,0 +1,51 @@
+# Drumming instrument: implementation and readiness
+
+Status: experimental foundation on `codex/drumming-instrument`, based on inspected local main `6fc27e3`. Production deployment is not authorized. The original checkout and its unrelated edits remain separate.
+
+## Implemented foundation
+
+- Native SwiftUI/AVFoundation capture source with camera preview, experimental tip initialization/tracking, configurable live guides/trails/metronome, optional video recording, local measurement retention and authenticated sync. Front camera defaults for visible live feedback; rear camera remains available for capture experiments. Switching clears calibration/tracking and is blocked during capture. Physical-height numbers and motion interruption alerts remain gated. The source has not yet been compiled against the iOS SDK or exercised on an iPhone.
+- Dependency-free Swift measurement/template baseline core and deterministic tests. The current sampled observation history is approximately 5 Hz per hand and cannot establish continuous high-speed trajectory or strike accuracy.
+- Feature-gated `POST/GET /api/drumming-sessions/` using existing accounts and archive ownership. A measurements-only capture creates one existing `Session`; a preserved recording receives its measurement relation without a second history entry.
+- Globally unique capture UUID, immutable normalized-payload retry identity, transaction rollback on collision, and post-lock retry recheck for retained recordings. Finite coordinate/time validation, explicit missingness, unsupported-height rejection, 8 MiB JSON limit, sample-count bounds and metadata bounds.
+- Additive `0047_drumming_measurement` migration. Server-derived immutable `sample_count`/`candidate_count` support small archive summaries while large observation/strike/capture JSON fields are deferred in archive queries. Neither summary counts nor candidate coverage prove correct-tip tracking.
+- Web observation detail with experimental provenance, missing-sample coverage, image-coordinate graphs, optional slow replay and time-cursor mapping only when a capture offset is supplied. Existing recording detail/edit/share/retry controls remain accessible, and the owner can delete a session. Disabled mode explains unavailability while retaining owned archive records and deletion; raw instrument endpoints remain disabled.
+- Offline descriptive CSV evaluator and the audit, PRD, architecture and acceptance protocol documents.
+
+The source and software checks support review of this foundation. They do not establish a trustworthy physical instrument, successful device installation, or a completed V1.
+
+## Software validation record
+
+These are software checks on this branch, not physical measurement evidence. The core-loop run preceded the last owner-control and archive-summary fixes; the final focused backend and browser suites cover those fixes.
+
+| Check | Result / evidence |
+| --- | --- |
+| Focused Django drumming ingestion/privacy/retry tests | PASS: `python manage.py test videos.tests.test_drumming -v 0`, 14 tests on final API/summary code |
+| Existing core-loop regression gate and frontend unit/build checks | PASS: `bash scripts/test-core-loop.sh`, 126 backend tests, 38 frontend unit tests, Vite production build |
+| Focused browser drumming/retention/disabled-mode checks | PASS: `npm run test:e2e -- drumming.spec.ts`, 4 tests on final owner-control/disabled-mode code. Earlier combined run also passed all 3 existing `drums.spec.ts` tests |
+| Changed Python lint and migration consistency | PASS: Ruff on all changed Python; `python manage.py makemigrations --check --dry-run` reports no changes |
+| Pure Swift core tests | PASS: `bash apps/ios/scripts/test-core.sh`, 5 compiled core behavior tests using portable assertions; XCTest/iOS SDK unavailable |
+| Offline CSV evaluator tests | PASS: `python -m unittest discover -s scripts/drumming -p 'test_*.py'`, 3 tests with synthetic calculator inputs only |
+| Native iOS SDK compilation, signing and install | NOT RUN: full Xcode is unavailable in the inspected local environment |
+| Real iPhone capture, retention, sync and recovery | NOT RUN: owner-reported iPhone 17 / iOS 27.2.1 has not been inspected |
+| Independent height, timing, tracking, latency and thermal validation | NOT RUN: no independent reference dataset or experimental report exists |
+
+## Reference evaluator
+
+The [observation display screenshot](observation-display-fixture.png) uses synthetic UI fixture values. It is a layout example, not evidence of tracking or physical measurement accuracy.
+
+From the repository root, use an independently paired CSV with columns `session_id,event_id,reference,observed,reference_uncertainty`. Include every reference event, including missed predictions; leave `observed` empty when no prediction exists. Use inches for height and milliseconds for timing/latency, with a separately retained manifest proving reference calibration, clock mapping and pairing rules.
+
+```bash
+python scripts/drumming/evaluate.py reference.csv --metric height_inches
+```
+
+The evaluator describes aggregate and per-session counts, missingness, coverage, signed bias, MAE, RMSE, p95 absolute error and matched-reference uncertainty. It deliberately reports `production_ready: false`. Its statistics do not implement the complete acceptance protocol's independent reference validation, confidence intervals, per-hand/time-window coverage, false-positive matching, reference uncertainty budget or physical-device trials. Synthetic fixture tests only verify calculation behavior.
+
+## Remaining readiness gates
+
+1. Compile and sign the native target with a compatible full Xcode environment; inspect actual phone/OS identifiers and runtime camera formats. Confirm capture, permission failures, storage errors, interruption/relaunch recovery, account switching, retry and replay on that device.
+2. Establish and calibrate independent spatial/contact-time references; acquire a separate development dataset and locked held-out owner dataset using unmodified sticks and the approved single frontal runtime camera.
+3. Prove or reject the ±0.25 inch, ±5 ms and ≤100 ms requirements together with the per-hand/time-window coverage gates in [acceptance-matrix.md](acceptance-matrix.md). No algorithm or UI label can waive those experiments.
+4. Implement validated numerical heights, strike detection, symmetry, fluidity descriptors, interruption alerts and endurance analysis only from evidence that supports their definitions. Preserve unavailable values and failed observations.
+5. Review the acceptance report and production protection plan with the owner. A draft PR is review material; merging or deploying still requires explicit production authorization.
