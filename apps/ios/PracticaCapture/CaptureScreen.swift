@@ -5,7 +5,9 @@ import AVFoundation
     @EnvironmentObject private var store: SessionStore
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var camera = CameraController()
-    @State private var showSettings = false, showHistory = false, showAccount = false
+    @State private var showSettings = false
+    @State private var showHistory = false
+    @State private var showAccount = false
     @State private var bpm = 80
     @State private var preserve = false
     @State private var seedHand: String?

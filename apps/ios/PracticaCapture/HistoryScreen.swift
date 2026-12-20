@@ -114,7 +114,9 @@ import AVKit
 @MainActor struct AccountScreen: View {
     @EnvironmentObject private var store: SessionStore
     @Environment(\.dismiss) private var dismiss
-    @State private var server = "", username = "", password = ""
+    @State private var server = ""
+    @State private var username = ""
+    @State private var password = ""
     var body: some View {
         NavigationStack {
             Form {
