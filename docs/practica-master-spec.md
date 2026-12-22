@@ -8,6 +8,8 @@ The approved runtime setup is one pad, two unmodified sticks, matched grip and o
 
 The owner subsequently authorized implementation. Production deployment still requires explicit authorization, overriding the usual publish/merge/deploy default. Work in an isolated branch/environment; retain measurements by default and make full-recording retention a separate choice. The camera remains the primary live interface. Conventional CV experiments precede ML or additional services.
 
+The owner also approved [local recorded-clip tracking experiments](../tools/clip-replay/README.md) while Apple signing is paused. Reuse the native Swift tracker and keep personal video and frames on the Mac, excluded from GitHub and remote analysis. This development dataset supports the same product and does not create a second practice archive. Numerical precision and real-footage tracking acceptance remain unproven.
+
 Detailed current specifications: [audit and delivery plan](drumming-instrument/audit.md), [PRD](drumming-instrument/prd.md), [architecture](drumming-instrument/architecture.md), and [acceptance matrix](drumming-instrument/acceptance-matrix.md). [Implementation and readiness](drumming-instrument/implementation-status.md) records the current delivery and validation state. These elaborate this master direction. The older product/pilot material below is historical context wherever it conflicts with the drumming directive.
 
 ## Previous direction — November 7, 2026

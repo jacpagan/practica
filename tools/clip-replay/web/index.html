@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Práctica · Local clip replay</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<main>
+  <header><p class="eyebrow">PRÁCTICA · LOCAL EXPERIMENT</p><h1>Follow the sticks.</h1><p>Processing runs on this Mac. This tool makes no cloud uploads and needs no account.</p></header>
+  <section class="card" aria-label="Choose local video">
+    <label for="file">Choose a practice clip</label> <input id="file" type="file" accept=".mov,.mp4,.m4v">
+    <label class="saved">Already imported <select id="clips"><option value="">Choose a local clip</option></select></label>
+    <p class="hint">Original MOV or MP4 · up to 2 minutes / 600 MiB. A 20-second sample is enough to start.</p>
+  </section>
+  <p id="status" role="status" aria-live="polite">Ready for your recording.</p>
+  <section id="workspace" hidden>
+    <h2 id="clip-name"></h2>
+    <div id="stage" class="stage"><video id="video" controls playsinline preload="metadata"></video><canvas id="overlay" aria-label="Inferred stick-tip candidates"></canvas></div>
+    <p id="media-error" class="error" hidden>This browser could not play the original video. Open this local address in Safari to try your iPhone MOV. Your original file has not been changed.</p>
+    <div class="controls">
+      <button id="left" class="left">1 · Mark left tip</button><button id="right" class="right">2 · Mark right tip</button><button id="run" class="primary" disabled>3 · Track from this frame</button>
+      <button id="restart">Choose a new start</button>
+      <label>Replay <select id="speed"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option></select></label>
+    </div>
+    <p id="instruction">Pause on a clear, still frame. Mark each actual tip while keeping the frame unchanged.</p>
+    <p class="hint">Left and right are your labels. These are experimental image candidates, not measured physical heights.</p>
+    <div class="readouts"><p id="left-state" class="left">Left · uninitialized</p><p id="right-state" class="right">Right · uninitialized</p></div>
+    <section id="results" class="card" hidden>
+      <h2>Tracking report</h2><p id="summary"></p><p id="run-details" class="hint"></p>
+      <p class="hint">Candidate coverage counts detections, including any wrong matches. It is not verified tracking accuracy. Confidence is raw template similarity, not a probability. Missing frames remain missing.</p>
+      <h3>Your frame checks</h3><p>Pause and compare the mark with the actual tip: Correct if it matches, Wrong if it drifts or misses a visible tip, Unclear if you cannot judge. Check only the selected source frame.</p>
+      <div class="reviews" id="review-buttons">
+        <div><strong class="left">Left</strong><button data-hand="left" data-verdict="correct">Correct</button><button data-hand="left" data-verdict="wrong">Wrong</button><button data-hand="left" data-verdict="unclear">Unclear</button></div>
+        <div><strong class="right">Right</strong><button data-hand="right" data-verdict="correct">Correct</button><button data-hand="right" data-verdict="wrong">Wrong</button><button data-hand="right" data-verdict="unclear">Unclear</button></div>
+      </div>
+      <p id="review-summary">No frames reviewed yet.</p>
+    </section>
+  </section>
+  <footer>Height, strike-time accuracy, fluidity, and live latency remain unvalidated.</footer>
+</main><script type="module" src="/app.js"></script>
+</body></html>

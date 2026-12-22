@@ -14,6 +14,7 @@ Práctica is evolving into a private drumming measurement instrument for its own
 - [Architecture specification](drumming-instrument/architecture.md): native capture, existing APIs/shared Session history and measurement provenance
 - [Acceptance matrix](drumming-instrument/acceptance-matrix.md): statistical protocol, minimum tracking coverage and unrun physical gates
 - [Implementation and readiness](drumming-instrument/implementation-status.md): delivered foundation, software validation record and remaining physical gates
+- [Local recorded-clip replay](../tools/clip-replay/README.md): private Mac experiment reusing the native tracking core, with no Apple Account or video cloud upload
 
 ## Working Docs
 

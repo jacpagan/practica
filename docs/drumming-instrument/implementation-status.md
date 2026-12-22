@@ -31,7 +31,19 @@ These are software checks on this branch, not physical measurement evidence. The
 | Real iPhone capture, retention, sync and recovery | NOT RUN: owner-reported iPhone 17 / iOS 27.2.1 has not been inspected |
 | Independent height, timing, tracking, latency and thermal validation | NOT RUN: no independent reference dataset or experimental report exists |
 
-## Reference evaluator
+## Local recorded-clip milestone
+
+The owner approved a local recorded-clip experiment while Apple signing is paused. `bash scripts/run-clip-replay.sh` now builds and runs the shared Swift tracker with a macOS AVFoundation decoder and a loopback review page. Original movie timing and display orientation are retained for replay; seed-time rounding is reported. The owner can seed both tips, replay inferred candidates, see missing observations, and save separate Correct/Wrong/Unclear source-frame checks.
+
+Private clips, frames, run reports, logs and binaries are excluded from Git under `local-drumming/`. No real video is sent to Práctica, GitHub, ChatGPT or another analysis service. The page makes only loopback requests; code may be shared independently of recordings. This is a development dataset, not a second product archive.
+
+Local verification passed: 6 Python integration/browser checks using generated video, including actual display-rotation metadata, loss of tracking, original retention, range playback, manual review persistence and origin/host refusal; 3 JavaScript timing/missingness checks; 5 existing compiled Swift core checks; changed Python lint and whitespace checks. The browser workflow also verified that all requests stayed on loopback. See [the local tool instructions](../../tools/clip-replay/README.md).
+
+[Synthetic replay UI example](local-replay-synthetic-ui.png) uses generated textured patches, not owner footage. It demonstrates layout and missingness handling only.
+
+Real owner footage and physical accuracy remain **NOT RUN** until the new practice clip is recorded, transferred locally and reviewed by the owner. Synthetic test results verify plumbing; they do not establish accurate tracking of unmodified sticks or any numerical precision target.
+
+## Reference evaluator usage
 
 The [observation display screenshot](observation-display-fixture.png) uses synthetic UI fixture values. It is a layout example, not evidence of tracking or physical measurement accuracy.
 
