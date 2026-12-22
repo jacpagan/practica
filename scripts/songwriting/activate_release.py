@@ -17,7 +17,7 @@ assert current.is_symlink(), 'Expected the existing songwriting release link'
 previous = current.resolve()
 assert previous.is_relative_to(root / 'releases')
 release = root / 'releases' / ('iphone-' + sha) / 'site'
-allowed = {'challenges.js', 'index.html', 'reader.css', 'lessons.js', 'reading-support.js', 'read-aloud.js',
+allowed = {'translations.js', 'language.js', 'challenges.js', 'index.html', 'reader.css', 'lessons.js', 'reading-support.js', 'read-aloud.js',
            'card-reader.js', 'card-audio.js', 'card-word-timings.js', 'workshop.css', 'lesson-app.js', 'lesson-view.js', 'narration.js'}
 
 def health():
@@ -59,6 +59,9 @@ try:
         assert response.read() == (release / 'index.html').read_bytes()
     with urllib.request.urlopen('https://songwriting.jpagan.com/card-word-timings.js?release=' + sha, timeout=30) as response:
         assert response.read() == (release / 'card-word-timings.js').read_bytes()
+    for name in ['translations.js', 'language.js', 'card-reader.js', 'challenges.js']:
+        with urllib.request.urlopen('https://songwriting.jpagan.com/' + name + '?release=' + sha, timeout=30) as response:
+            assert response.read() == (release / name).read_bytes(), name
     sample = sorted((release / 'audio').glob('*.mp3'))[0]
     request = urllib.request.Request('https://songwriting.jpagan.com/audio/' + sample.name, headers={'Range': 'bytes=0-1023'})
     with urllib.request.urlopen(request, timeout=30) as response:
