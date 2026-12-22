@@ -4,14 +4,15 @@ function createCardReader(synth,Utterance,timers={setTimeout:(fn,ms)=>setTimeout
  let active=null,generation=0,timeout=null,notify=()=>{};
  function clear(){if(timeout!==null)timers.clearTimeout(timeout);timeout=null;}
  function stop(){generation++;clear();active=null;synth?.cancel();notify('idle','');}
- function play(text){
+ function play(text,callbacks={},lang='en-US'){
   stop();if(!synth||!Utterance){notify('error','Audio is unavailable in this browser. Try Safari or Chrome.');return;}
   const ticket=generation;
-  const english=synth.getVoices().filter(v=>/^en(?:[-_]|$)/i.test(v.lang));
-  const voice=english.find(v=>v.localService&&v.default)||english.find(v=>v.localService)||english.find(v=>v.default)||english[0];
-  const speech=new Utterance(text);active=speech;speech.lang=voice?.lang||'en-US';if(voice)speech.voice=voice;speech.rate=.9;
+  const matching=synth.getVoices().filter(v=>v.lang.toLowerCase().split(/[-_]/)[0]===lang.toLowerCase().split(/[-_]/)[0]);
+  if(!matching.length&&!/^en/i.test(lang)){notify('error','No voice is available for this language on your device.');return;}
+  const voice=matching.find(v=>v.localService&&v.default)||matching.find(v=>v.localService)||matching.find(v=>v.default)||matching[0];
+  const speech=new Utterance(text);active=speech;speech.lang=voice?.lang||lang;if(voice)speech.voice=voice;speech.rate=.9;
   speech.onstart=()=>{if(ticket!==generation)return;clear();notify('speaking','');};
-  speech.onend=()=>{if(ticket!==generation)return;clear();active=null;notify('idle','');};
+  speech.onend=()=>{if(ticket!==generation)return;clear();active=null;notify('idle','');callbacks.onEnd?.();};
   speech.onerror=event=>{if(ticket!==generation)return;clear();active=null;notify('error',event.error==='not-allowed'?'Audio was blocked. Tap Listen again, or open this page in Safari or Chrome.':'Audio could not play. Check your device volume, or try Safari or Chrome.');};
   notify('starting','');
   timeout=timers.setTimeout(()=>{if(ticket!==generation)return;stop();notify('error','Your browser did not start audio. Try opening this page in Safari or Chrome.');},8000);
@@ -21,8 +22,8 @@ function createCardReader(synth,Utterance,timers={setTimeout:(fn,ms)=>setTimeout
  synth?.getVoices();synth?.addEventListener?.('voiceschanged',()=>{synth.getVoices();});
  return{play,stop,subscribe(fn){notify=fn;},get active(){return active!==null;}};
 }
-function cardSpeechText(card){
- const title=card.title.trim();return title+(/[.!?]$/.test(title)?' ':'. ')+card.text+(card.kind==='check'?' '+card.options.map((option,i)=>'Option '+(i+1)+'. '+option).join(' '):'');
+function cardSpeechText(card,language='en'){
+ const title=card.title.trim();return title+(/[.!?]$/.test(title)?' ':'. ')+card.text+(card.kind==='check'?' '+card.options.map((option,i)=>(language==='es'?'Opción ':language==='fr'?'Option ':'Option ')+(i+1)+'. '+option).join(' '):'');
 }
 function createRecordedCardReader(AudioClass,timers={setTimeout:(fn,ms)=>setTimeout(fn,ms),clearTimeout:id=>clearTimeout(id)}){
  let active=null,generation=0,timeout=null,notify=()=>{};

@@ -1,5 +1,5 @@
  'use strict';
-const node=(tag,text='',cls='')=>{const e=document.createElement(tag);e.textContent=text;e.className=cls;return e;};
+const node=(tag,text='',cls='')=>{const e=document.createElement(tag);e.textContent=tr(text);e.className=cls;return e;};
 const button=(text,action,cls='')=>{const e=node('button',text,cls);e.type='button';e.onclick=action;return e;};
 const storageKey='songwriting-reading-card-v1';
 const lessonById=new Map(SongwritingLessons.map(lesson=>[lesson.id,lesson]));
@@ -9,6 +9,7 @@ function splitReading(text,max=38){
  for(const sentence of sentences){const clean=sentence.trim();if(!clean)continue;if(current&&(current+' '+clean).split(/\s+/).length>max){parts.push(current);current='';}current+=(current?' ':'')+clean;}
  if(current)parts.push(current);return parts;
 }
+function tr(text){return typeof SiteLanguage==='undefined'?text:SiteLanguage.t(text);}
 function makeSlideCards(slides,context){return slides.flatMap((slide,slideNumber)=>{
  const cards=[];
  const add=(text,label='',kind='text',segment='body')=>{if(!text)return;splitReading(text).forEach((part,index)=>cards.push({
@@ -31,16 +32,16 @@ function makeCurriculumCards(weeks,lessons,finalReview){
  const lookup=new Map(lessons.map(lesson=>[lesson.id,lesson])),cards=[];
  for(const week of weeks){
   const lessonTitles=week.lessonIds.map(id=>lookup.get(id)?.title).filter(Boolean).concat(week.reminders.map(item=>item.title));
-  cards.push({id:week.id+':overview',groupId:week.id,weekId:week.id,sectionId:'overview',sectionTitle:'Week overview',kind:'overview',title:'Week '+week.number+' · '+week.title,text:week.challenge.title+'. '+week.challenge.summary,challengeTitle:week.challenge.title,lessonTitles,source:week.challenge.source});
+  cards.push({id:week.id+':overview',groupId:week.id,weekId:week.id,sectionId:'overview',sectionTitle:'Week overview',kind:'overview',title:tr('Week '+week.number)+' · '+week.title,text:week.challenge.title+'. '+week.challenge.summary,challengeTitle:week.challenge.title,lessonTitles,source:week.challenge.source});
   for(const lessonId of week.lessonIds){
    const lesson=lookup.get(lessonId);if(!lesson)continue;
    cards.push(...makeSlideCards(lesson.slides,{scopeId:week.id,groupId:week.id,weekId:week.id,sectionId:'lesson-'+lesson.id,sectionTitle:lesson.title,sectionType:'lesson',lessonId:lesson.id,source:lesson.source}));
   }
-  for(const reminder of week.reminders)cards.push({id:week.id+':reminder:'+reminder.id,groupId:week.id,weekId:week.id,sectionId:'reminders',sectionTitle:'Quick reminders',sectionType:'reminder',kind:'reference',lessonId:reminder.lessonId,title:reminder.title,text:reminder.text+' First taught in Week '+reminder.referenceWeekId.replace('week-','')+'.',referenceWeekId:reminder.referenceWeekId,source:'Brief reminder from an earlier lesson.'});
+  for(const reminder of week.reminders)cards.push({id:week.id+':reminder:'+reminder.id,groupId:week.id,weekId:week.id,sectionId:'reminders',sectionTitle:'Quick reminders',sectionType:'reminder',kind:'reference',lessonId:reminder.lessonId,title:reminder.title,text:reminder.text+tr(' First taught in Week '+reminder.referenceWeekId.replace('week-','')+'.'),referenceWeekId:reminder.referenceWeekId,source:'Brief reminder from an earlier lesson.'});
   cards.push(...makeSlideCards(week.challenge.slides,{scopeId:week.id,groupId:week.id,weekId:week.id,sectionId:'challenge',sectionTitle:'Weekly challenge',sectionType:'challenge',lessonId:null,practiceGroupId:week.practiceGroupId,source:week.challenge.source}));
  }
  const reviewLessons=finalReview.lessonIds.map(id=>lookup.get(id)).filter(Boolean);
- cards.push({id:finalReview.id+':overview',groupId:finalReview.id,weekId:null,sectionId:'overview',sectionTitle:'Final Review',kind:'overview',title:finalReview.title,text:'Use the five course tools to assess your own song or give another songwriter specific, useful feedback.',lessonTitles:reviewLessons.map(lesson=>lesson.title),source:finalReview.source});
+ cards.push({id:finalReview.id+':overview',groupId:finalReview.id,weekId:null,sectionId:'overview',sectionTitle:'Final Review',kind:'overview',title:finalReview.title,text:tr('Use the five course tools to assess your own song or give another songwriter specific, useful feedback.'),lessonTitles:reviewLessons.map(lesson=>lesson.title),source:finalReview.source});
  for(const lesson of reviewLessons)cards.push(...makeSlideCards(lesson.slides,{scopeId:finalReview.id,groupId:finalReview.id,weekId:null,sectionId:'lesson-'+lesson.id,sectionTitle:lesson.title,sectionType:'lesson',lessonId:lesson.id,source:lesson.source}));
  return cards;
 }
@@ -53,6 +54,7 @@ for(const card of readingCards){
 function restoreSavedIndex(saved,cards=readingCards){
  const id=typeof saved==='string'?saved:saved?.id;if(!id)return 0;
  const exact=cards.findIndex(card=>card.id===id);if(exact>=0)return exact;
+ const sibling=cards.findIndex(card=>card.id===id.replace(/-\d+$/, ''));if(sibling>=0)return sibling;
  const legacy=id.match(/^([^:]+):(\d+):(\d+)$/);const legacyLessonId=legacy?.[1];const legacySlide=legacy?Number(legacy[2]):null;
  if(legacyLessonId){
   const candidates=cards.map((card,index)=>({card,index})).filter(entry=>entry.card.lessonId===legacyLessonId&&entry.card.sectionType==='lesson');
@@ -75,7 +77,24 @@ function tactile(moment){
 }
 
 try{index=restoreSavedIndex(JSON.parse(localStorage.getItem(storageKey)));}catch{}
-const cardReader=createRecordedCardReader(window.Audio);
+const recordedReader=createRecordedCardReader(window.Audio);
+const spokenReader=createCardReader(window.speechSynthesis,window.SpeechSynthesisUtterance);
+const cardReader={
+ stop(){recordedReader.stop();spokenReader.stop();},
+ play(text,url,callbacks){if(typeof SiteLanguage==='undefined'||SiteLanguage.current==='en')recordedReader.play(text,url,callbacks);else spokenReader.play(text,callbacks,SiteLanguage.current);},
+ subscribe(fn){recordedReader.subscribe(fn);spokenReader.subscribe(fn);},
+ get active(){return recordedReader.active||spokenReader.active;}
+};
+function switchLanguage(language){
+ if(language===SiteLanguage.current)return;
+ lessonListening=false;lessonWaiting=false;stopReading();
+ const saved={id:readingCards[index].id,weekId:readingCards[index].groupId};
+ SiteLanguage.save(language);
+ readingCards.splice(0,readingCards.length,...makeCurriculumCards(SongwritingWeeks,SongwritingLessons,SongwritingFinalReview));
+ for(const card of readingCards){const visual=ReadingVisuals[card.lessonId];if(visual&&(visual.slideId?card.slideId===visual.slideId:card.slideNumber===visual.slideNumber)&&card.label==='Another approach')card.visual=visual;}
+ index=restoreSavedIndex(saved);render();
+ document.querySelector('.language-toggle button[aria-pressed="true"]')?.focus({preventScroll:true});
+}
 function stopReading(){cardReader.stop();document.querySelectorAll('.spoken-word.speaking').forEach(word=>word.classList.remove('speaking'));}
 // Apply timings only when they belong to this exact recording and text.
 function timedWords(element,spoken,from,timings){
@@ -86,13 +105,20 @@ function timedWords(element,spoken,from,timings){
  return result;
 }
 function startCardAudio(card){
- const speech=cardSpeechText(card),recording=CardAudio[card.id];const entry=typeof CardWordTimings==='undefined'?null:CardWordTimings[card.id];let spans=[];
+ const speech=cardSpeechText(card,typeof SiteLanguage==='undefined'?'en':SiteLanguage.current),recording=CardAudio[card.id];const entry=typeof CardWordTimings==='undefined'?null:CardWordTimings[card.id];let spans=[];
  if(entry&&entry.text===speech&&entry.src===recording?.src){
   const title=document.getElementById('slideTitle'),body=document.querySelector('.reading-text');
   spans=timedWords(title,speech,0,entry.words);spans.push(...timedWords(body,speech,card.title.trim().length+(/[.!?]$/.test(card.title.trim())?1:2),entry.words));
   let pos=speech.indexOf(card.text)+card.text.length;document.querySelectorAll('.reader-choices button').forEach((choice,i)=>{const start=speech.indexOf(card.options[i],pos);if(start>=0){spans.push(...timedWords(choice,speech,start,entry.words));pos=start+card.options[i].length;}});
  }
  let current=null;cardReader.play(speech,recording?.text===speech?recording.src:null,{onTime(time){const next=spans.find(span=>time>=Number(span.dataset.start)&&time<Number(span.dataset.end))||null;if(next!==current){current?.classList.remove('speaking');next?.classList.add('speaking');current=next;}},onEnd(){current?.classList.remove('speaking');if(!lessonListening)return;const next=readingCards[index+1];if(card.kind==='check'||(card.id.endsWith(':body')&&(card.slideId==='practice'||(card.sectionType==='challenge'&&['assignment','finish','brainstorm','observe','lens','intention'].includes(card.slideId))))){lessonListening=false;lessonWaiting=true;render();return;}if(next?.groupId===card.groupId){index++;render();startCardAudio(next);}else lessonListening=false;}});
+}
+
+function renderLanguageToggle(main){
+ if(typeof SiteLanguage!=='undefined'){
+  const languages=node('div','','language-toggle');languages.setAttribute('role','group');languages.setAttribute('aria-label',SiteLanguage.current==='es'?'Idioma':SiteLanguage.current==='fr'?'Langue':'Language');
+  for(const [code,name]of [['en','English'],['es','Español'],['fr','Français']]){const choice=button(name,()=>switchLanguage(code));choice.lang=code;choice.setAttribute('aria-pressed',String(SiteLanguage.current===code));languages.append(choice);}main.append(languages);
+ }
 }
 
 function render(){
@@ -106,6 +132,8 @@ function render(){
   if(lessonWaiting){lessonWaiting=false;const next=readingCards[index+1];if(next?.groupId===card.groupId){index++;lessonListening=true;render();startCardAudio(next);}return;}
   lessonListening=true;startCardAudio(card);
  },'quiet');if(!menuOpen)header.append(listen);main.append(header);
+ renderLanguageToggle(main);
+
  if(menuOpen){
   const menu=node('section','','reader-menu');menu.append(node('h1','Choose a week.'));
   for(const item of SongwritingWeeks){const b=button('Week '+item.number+' · '+item.title,()=>{if(item.id!==card.groupId)tactile('lesson');index=readingCards.findIndex(c=>c.id===item.id+':overview');menuOpen=false;render();},'lesson-link');if(item.id===card.groupId)b.setAttribute('aria-current','true');menu.append(b);}
@@ -116,13 +144,13 @@ function render(){
  }
  const groupCards=readingCards.filter(item=>item.groupId===card.groupId),position=groupCards.findIndex(item=>item.id===card.id)+1;
  const groupLabel=week?'Week '+week.number+' · '+week.title:SongwritingFinalReview.title;
- const stage=node('section','','reading-stage');stage.setAttribute('aria-label',groupLabel);
+ const stage=node('section','','reading-stage');stage.setAttribute('aria-label',tr(groupLabel));
  const top=node('div',card.sectionTitle||groupLabel,'lesson-name');stage.append(top);
- const sheet=node('article','','reading-card');sheet.setAttribute('aria-live','polite');sheet.dataset.kind=card.kind;sheet.setAttribute('aria-label','Reading card. Tap the left side to go back or the right side to continue.');
+ const sheet=node('article','','reading-card');sheet.setAttribute('aria-live','polite');sheet.dataset.kind=card.kind;sheet.setAttribute('aria-label',tr('Reading card. Tap the left side to go back or the right side to continue.'));
  const cardLabel=card.kind==='overview'?(week?'Week overview':'Course conclusion'):card.sectionType==='challenge'?'Challenge':card.kind==='reference'?'Quick reminder':card.kind==='example'?'Example · '+card.label:card.label||(card.kind==='check'?'Try it':'One idea');
  sheet.append(node('span',cardLabel,'card-label'));
  const title=node('h1',card.title);title.tabIndex=-1;title.id='slideTitle';sheet.append(title);
- if(card.visual){const image=node('img','','reading-image');image.src=card.visual.image+'?v=learning-colors-1';image.alt=card.visual.alt;image.width=320;image.height=160;image.draggable=false;sheet.append(image);}
+ if(card.visual){const image=node('img','','reading-image');image.src=card.visual.image+'?v=learning-colors-1';image.alt=tr(card.visual.alt);image.width=320;image.height=160;image.draggable=false;sheet.append(image);}
  const text=node('p','',card.kind==='example'?'reading-text example-text':'reading-text');text.textContent=card.text;sheet.append(text);
  if(card.kind==='overview'&&card.lessonTitles?.length){const heading=node('p',week?'Lessons and reminders this week':'In the final review','overview-heading');sheet.append(heading);const list=node('ul','','overview-list');for(const lessonTitle of card.lessonTitles)list.append(node('li',lessonTitle));sheet.append(list);}
  if(card.kind==='check'){
@@ -131,16 +159,17 @@ function render(){
  }
  stage.append(sheet);enableCardSwipe(stage,sheet);
  if(card.sectionType==='challenge'&&card.slideId==='finish'&&card.label==='Keep this'&&card.practiceGroupId){const more=button('More practice',()=>{challengePracticeGroup=card.practiceGroupId;challengeView=-2;render();window.scrollTo(0,0);},'more-practice');stage.append(more);}
- const nav=node('nav','','reader-nav');nav.setAttribute('aria-label','Reading cards');const prev=button('Back',()=>changeSlide(-1),'quiet');prev.disabled=index===0;
- const count=node('span',position+' / '+groupCards.length,'reader-count');count.setAttribute('aria-label','Card '+position+' of '+groupCards.length+' in '+groupLabel);
+ const nav=node('nav','','reader-nav');nav.setAttribute('aria-label',tr('Reading cards'));const prev=button('Back',()=>changeSlide(-1),'quiet');prev.disabled=index===0;
+ const count=node('span',position+' / '+groupCards.length,'reader-count');count.setAttribute('aria-label',tr('Card '+position+' of '+groupCards.length+' in '+tr(groupLabel)));
  const following=readingCards[index+1];let nextText='Next';if(index===readingCards.length-1)nextText='Read again';else if(card.kind==='overview')nextText=week?'Start lessons':'Start review';else if(following?.sectionType==='challenge'&&card.sectionType!=='challenge')nextText='Go to challenge';else if(following?.groupId!==card.groupId)nextText=following?.groupId===SongwritingFinalReview.id?'Final Review':'Next week';
  const next=button(nextText,()=>changeSlide(1),'next');nav.append(prev,count,next);stage.append(nav);
  const progress=node('div','','reader-progress');progress.setAttribute('aria-hidden','true');
  const sections=[...new Set(groupCards.map(item=>item.sectionId))];const currentSection=sections.indexOf(card.sectionId);
  sections.forEach((sectionId,i)=>{const segment=node('span','','progress-segment');const fill=node('span');const sectionCards=groupCards.filter(item=>item.sectionId===sectionId);const step=sectionCards.findIndex(item=>item.id===card.id);fill.style.width=(i<currentSection?100:i===currentSection?(step+1)/sectionCards.length*100:0)+'%';segment.append(fill);progress.append(segment);});stage.prepend(progress);
- main.append(stage);const status=node('p','','reader-status');status.setAttribute('role','status');main.append(status);cardReader.subscribe((phase,message)=>{if(phase==='error'){lessonListening=false;lessonWaiting=false;}listen.dataset.playback=phase;listen.setAttribute('aria-pressed',String(phase==='speaking'));listen.textContent=phase==='starting'||phase==='speaking'?'Stop':lessonWaiting?'Continue':'Listen';if(message||status.dataset.audio==='true'){status.textContent=message;status.dataset.audio=String(Boolean(message));}});
- if(card.kind==='overview')status.textContent='The challenge and lesson path are together here. Your place is saved.';
- try{localStorage.setItem(storageKey,JSON.stringify({version:2,id:card.id,weekId:card.groupId}));}catch{status.textContent='Your place cannot be saved in this browser.';}
+ main.append(stage);const status=node('p','','reader-status');status.setAttribute('role','status');main.append(status);cardReader.subscribe((phase,message)=>{if(phase==='error'){lessonListening=false;lessonWaiting=false;}listen.dataset.playback=phase;listen.setAttribute('aria-pressed',String(phase==='speaking'));listen.textContent=tr(phase==='starting'||phase==='speaking'?'Stop':lessonWaiting?'Continue':'Listen');if(message||status.dataset.audio==='true'){status.textContent=tr(message);status.dataset.audio=String(Boolean(message));}});
+ if(typeof SiteLanguage!=='undefined'&&SiteLanguage.current!=='en')listen.title=tr('Spanish and French use your browser’s voices.');
+ if(card.kind==='overview')status.textContent=tr('The challenge and lesson path are together here. Your place is saved.');
+ try{localStorage.setItem(storageKey,JSON.stringify({version:2,id:card.id,weekId:card.groupId}));}catch{status.textContent=tr('Your place cannot be saved in this browser.');}
 }
 function changeSlide(delta){lessonListening=false;lessonWaiting=false;if(menuOpen)return;const next=index+delta;if(next<0)return;const old=readingCards[index];index=next>=readingCards.length?0:next;const current=readingCards[index];if(current.lessonId!==old.lessonId)tactile('lesson');else if(delta>0&&current.label==='Keep this')tactile('takeaway');render();const card=document.querySelector('.reading-card');card.classList.add(delta>0?'card-enter-next':'card-enter-previous');document.getElementById('slideTitle').focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});}
 document.addEventListener('keydown',event=>{if(menuOpen||challengeView!==null||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey||event.target.closest('button,input,select,textarea,[contenteditable="true"]'))return;if(['ArrowRight','ArrowLeft'].includes(event.key)){event.preventDefault();changeSlide(event.key==='ArrowRight'?1:-1);}});

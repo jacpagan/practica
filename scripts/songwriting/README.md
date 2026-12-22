@@ -11,3 +11,11 @@ The dedicated `songwriting-static.yml` workflow on this branch runs `update.py` 
 Validation before this release: weekly curriculum structure and bookmark-migration regressions, native-touch gesture regressions, recorded playback lifecycle/error tests, exact text-to-audio coverage for all 271 cards, successful MP3 decoding for every recording, and browser-observed audio playback plus stop-on-navigation. Physical iPhone testing remains a separate device check.
 
 Word timings are matched to the exact spoken text and audio path in `site/card-word-timings.js`. Regenerate and review timings when the narration or text changes. Run `node scripts/songwriting/check-listen-along.cjs` to check timing data against the current cards and recordings. Background playback needs confirmation on the target phone.
+
+## Languages
+
+The visible English / Español / Français switcher translates the curriculum and all optional challenge prompts and examples. Switching preserves the semantic card, quiz answers and open challenge. The browser remembers the preference under `songwriting-language-v1`. Source document filenames retain their original language.
+
+English uses the existing recordings and synchronized word timings. Spanish and French use matching browser speech voices, with explicit feedback when no voice is available; they do not use recorded word timings. Background playback depends on the browser and device.
+
+Translations are keyed by English source text in `site/translations.js`; UI and preference handling live in `site/language.js`. After changing English text, update both translations and run `node --test scripts/songwriting/tests/*.test.cjs` and `node scripts/songwriting/check-listen-along.cjs`. The release activator allows the two language scripts and verifies their deployed bytes before retaining the new release.
