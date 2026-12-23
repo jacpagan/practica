@@ -16,6 +16,10 @@ Word timings are matched to the exact spoken text and audio path in `site/card-w
 
 The visible English / Español / Français switcher translates the curriculum and all optional challenge prompts and examples. Switching preserves the semantic card, quiz answers and open challenge. The browser remembers the preference under `songwriting-language-v1`. Source document filenames retain their original language.
 
-English uses the existing recordings and synchronized word timings. Spanish and French use matching browser speech voices, with explicit feedback when no voice is available; they do not use recorded word timings. Background playback depends on the browser and device.
+English uses the existing recordings and synchronized word timings. Spanish and French use hosted MP3 recordings (Paulina for Spanish and Thomas for French), so Listen does not depend on installed browser voices. They do not use recorded word timings. Background playback depends on the browser and device.
 
 Translations are keyed by English source text in `site/translations.js`; UI and preference handling live in `site/language.js`. After changing English text, update both translations and run `node --test scripts/songwriting/tests/*.test.cjs` and `node scripts/songwriting/check-listen-along.cjs`. The release activator allows the two language scripts and verifies their deployed bytes before retaining the new release.
+
+## Rebuild translated narration
+
+Run `node scripts/songwriting/build-localized-audio.cjs` followed by `python3 scripts/songwriting/render-localized-audio.py` on macOS with the Paulina and Thomas voices and ffmpeg installed. The manifest resolves each recording by the exact translated text, including every quiz option, optional challenge and example. Changed text must be regenerated. Run `node scripts/songwriting/check-localized-audio.cjs` to check all 700 entries. Each release checks the manifest and HTTP byte-range delivery for both languages.
