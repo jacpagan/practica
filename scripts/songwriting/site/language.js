@@ -34,7 +34,7 @@ const SiteLanguage=(()=>{
   'Audio could not load. Check your connection and tap Listen again.':['No se pudo cargar el audio. Revisa tu conexión y toca Escuchar otra vez.','L’audio n’a pas pu se charger. Vérifiez votre connexion et touchez Écouter à nouveau.'],
   'Audio was blocked. Tap Listen again and check your volume.':['El audio fue bloqueado. Toca Escuchar otra vez y revisa el volumen.','L’audio a été bloqué. Touchez Écouter à nouveau et vérifiez le volume.'],
   'No voice is available for this language on your device.':['No hay una voz disponible para este idioma en tu dispositivo.','Aucune voix n’est disponible pour cette langue sur votre appareil.'],
-  'Spanish and French use your browser’s voices.':['El español y el francés usan las voces de tu navegador.','L’espagnol et le français utilisent les voix de votre navigateur.']
+  'Recorded narration in the selected language.':['Narración grabada en el idioma seleccionado.','Narration enregistrée dans la langue choisie.']
  };
  const visualTranslations={
   'Two cups on a table; one full, one left unused.':['Dos tazas en una mesa: una llena y otra sin usar.','Deux tasses sur une table : une pleine, l’autre inutilisée.'],

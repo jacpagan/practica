@@ -19,6 +19,11 @@ jobs:
     environment: production
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Verify lessons and multilingual narration
+        run: |
+          node --test scripts/songwriting/tests/*.test.cjs
+          node scripts/songwriting/check-listen-along.cjs
+          node scripts/songwriting/check-localized-audio.cjs
       - uses: aws-actions/configure-aws-credentials@8df5847569e6427dd6c4fb1cf565c83acfa8afa7 # v6.0.0
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}

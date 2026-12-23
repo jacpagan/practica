@@ -77,14 +77,7 @@ function tactile(moment){
 }
 
 try{index=restoreSavedIndex(JSON.parse(localStorage.getItem(storageKey)));}catch{}
-const recordedReader=createRecordedCardReader(window.Audio);
-const spokenReader=createCardReader(window.speechSynthesis,window.SpeechSynthesisUtterance);
-const cardReader={
- stop(){recordedReader.stop();spokenReader.stop();},
- play(text,url,callbacks){if(typeof SiteLanguage==='undefined'||SiteLanguage.current==='en')recordedReader.play(text,url,callbacks);else spokenReader.play(text,callbacks,SiteLanguage.current);},
- subscribe(fn){recordedReader.subscribe(fn);spokenReader.subscribe(fn);},
- get active(){return recordedReader.active||spokenReader.active;}
-};
+const cardReader=createLanguageCardReader(createRecordedCardReader(window.Audio),()=>typeof SiteLanguage==='undefined'?'en':SiteLanguage.current,typeof LocalizedCardAudio==='undefined'?{}:LocalizedCardAudio);
 function switchLanguage(language){
  if(language===SiteLanguage.current)return;
  lessonListening=false;lessonWaiting=false;stopReading();
@@ -167,7 +160,7 @@ function render(){
  const sections=[...new Set(groupCards.map(item=>item.sectionId))];const currentSection=sections.indexOf(card.sectionId);
  sections.forEach((sectionId,i)=>{const segment=node('span','','progress-segment');const fill=node('span');const sectionCards=groupCards.filter(item=>item.sectionId===sectionId);const step=sectionCards.findIndex(item=>item.id===card.id);fill.style.width=(i<currentSection?100:i===currentSection?(step+1)/sectionCards.length*100:0)+'%';segment.append(fill);progress.append(segment);});stage.prepend(progress);
  main.append(stage);const status=node('p','','reader-status');status.setAttribute('role','status');main.append(status);cardReader.subscribe((phase,message)=>{if(phase==='error'){lessonListening=false;lessonWaiting=false;}listen.dataset.playback=phase;listen.setAttribute('aria-pressed',String(phase==='speaking'));listen.textContent=tr(phase==='starting'||phase==='speaking'?'Stop':lessonWaiting?'Continue':'Listen');if(message||status.dataset.audio==='true'){status.textContent=tr(message);status.dataset.audio=String(Boolean(message));}});
- if(typeof SiteLanguage!=='undefined'&&SiteLanguage.current!=='en')listen.title=tr('Spanish and French use your browser’s voices.');
+ if(typeof SiteLanguage!=='undefined'&&SiteLanguage.current!=='en')listen.title=tr('Recorded narration in the selected language.');
  if(card.kind==='overview')status.textContent=tr('The challenge and lesson path are together here. Your place is saved.');
  try{localStorage.setItem(storageKey,JSON.stringify({version:2,id:card.id,weekId:card.groupId}));}catch{status.textContent=tr('Your place cannot be saved in this browser.');}
 }

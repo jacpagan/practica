@@ -51,3 +51,21 @@ test('translated audio selects the requested voice, completes playback and repor
  for(const locale of ['es','fr']){c.lang.save(locale);assert.equal(JSON.stringify(c.extra.map(item=>[item.number,item.lessonId])),ids);assert.notEqual(JSON.stringify([c.extra,c.examples]),english);}
  c.lang.save('en');assert.equal(JSON.stringify([c.extra,c.examples]),english);assert.equal(c.extra.length,74);assert.equal(Object.keys(c.examples).length,5);
  });
+
+const {createLanguageCardReader}=require('../site/read-aloud');
+test('all languages use matching recordings even with no browser speech voices',()=>{
+ let language='en',current,active=false,notice;
+ const recorded={stop(){active=false;},play(text,src,callbacks){current={text,src,callbacks};active=Boolean(src);},subscribe(fn){notice=fn;},get active(){return active;}};
+ const reader=createLanguageCardReader(recorded,()=>language,{es:{'Hola.':{src:'audio/spanish.mp3'}},fr:{'Bonjour.':{src:'audio/french.mp3'}}});
+ const callback={onEnd(){}};reader.play('Hello.','audio/english.mp3',callback);assert.equal(current.src,'audio/english.mp3');
+ language='es';reader.play('Hola.','audio/english.mp3',callback);assert.equal(current.src,'audio/spanish.mp3');assert.equal(current.callbacks,callback);assert(reader.active);
+ reader.stop();assert(!reader.active);language='fr';reader.play('Bonjour.','audio/english.mp3',callback);assert.equal(current.src,'audio/french.mp3');
+ reader.play('Texte modifié.','audio/english.mp3',callback);assert.equal(current.src,undefined);assert(!reader.active);
+ reader.subscribe(callback.onEnd);assert.equal(notice,callback.onEnd);
+});
+
+test('translated narration is loaded and resolved for lesson and challenge Listen controls',()=>{
+ assert.match(read('index.html'),/localized-audio\.js/);assert.match(read('card-reader.js'),/createLanguageCardReader\(/);
+ const c=vm.createContext({});vm.runInContext(read('localized-audio.js')+';this.audio=LocalizedCardAudio;',c);
+ assert.equal(Object.keys(c.audio.es).length,350);assert.equal(Object.keys(c.audio.fr).length,350);
+});

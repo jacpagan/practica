@@ -44,5 +44,14 @@ function createRecordedCardReader(AudioClass,timers={setTimeout:(fn,ms)=>setTime
  }
  return{play,stop,subscribe(fn){notify=fn;},get active(){return active!==null;}};
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={createCardReader,createRecordedCardReader,cardSpeechText};else{root.createCardReader=createCardReader;root.createRecordedCardReader=createRecordedCardReader;root.cardSpeechText=cardSpeechText;}
+// Resolve translated speech by its exact text, so it never plays an English clip.
+function createLanguageCardReader(recorded,getLanguage,localizedAudio){
+ return{
+  stop:()=>recorded.stop(),
+  play(text,url,callbacks){const language=getLanguage();const src=language==='en'?url:localizedAudio[language]?.[text]?.src;recorded.play(text,src,callbacks);},
+  subscribe:fn=>recorded.subscribe(fn),
+  get active(){return recorded.active;}
+ };
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={createCardReader,createRecordedCardReader,createLanguageCardReader,cardSpeechText};else{root.createCardReader=createCardReader;root.createRecordedCardReader=createRecordedCardReader;root.createLanguageCardReader=createLanguageCardReader;root.cardSpeechText=cardSpeechText;}
 })(typeof window!=='undefined'?window:globalThis);
