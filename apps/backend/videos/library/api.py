@@ -88,7 +88,10 @@ class SessionViewSet(SessionMediaActionsMixin, viewsets.ModelViewSet):
             'challenge_responses_received', 'challenge_responses_received__responder', 'challenge_responses_received__responder__profile',
             'challenge_responses_received__response_session', 'challenge_responses_received__response_session__assets',
             'last_seen_by', 'tags', 'assets',
-        ).select_related('user', 'user__profile', 'proof_result')
+        ).select_related('user', 'user__profile', 'proof_result', 'drumming_measurement').defer(
+            'drumming_measurement__observations', 'drumming_measurement__strikes',
+            'drumming_measurement__capture_metadata',
+        )
 
         tag = self.request.query_params.get('tag')
         if tag:

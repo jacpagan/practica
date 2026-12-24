@@ -27,6 +27,14 @@ def resolve_session_resolution(session, user=None):
         and (getattr(user, 'is_staff', False) or session.user_id == user.id)
     )
 
+    if status_value == 'measurements':
+        return {
+            'code': 'measurements_saved', 'phase': 'complete',
+            'summary': 'Experimental observations saved',
+            'detail': 'The recording was not preserved. Precision measurements are not validated.',
+            'awaiting_actor': 'none',
+        }
+
     if status_value == 'ready':
         return {
             'code': 'ready_for_review',

@@ -16,6 +16,7 @@ env -u DATABASE_URL -u DB_NAME -u DB_USER -u DB_PASSWORD -u DB_HOST -u DB_PORT \
   python manage.py test \
     videos.tests.test_auth_onboarding \
     videos.tests.test_core_loop_protection \
+    videos.tests.test_drumming \
     videos.tests.test_feedback_requests \
     videos.tests.test_loop_metrics \
     videos.tests.test_multipart_uploads \

@@ -1,0 +1,57 @@
+name: iPhone development package
+
+# Isolated branch builds only. No production deployment or Apple credentials.
+on:
+  push:
+    branches: [codex/drumming-instrument]
+    paths:
+      - apps/ios/PracticaCapture/**
+      - apps/ios/Sources/**
+      - apps/ios/Tests/**
+      - apps/ios/Package.swift
+      - apps/ios/PracticaCapture.xcodeproj/**
+      - .github/workflows/ios-device-build.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iphone-development-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # Standard hosted image, not a paid larger runner. Public repo compute is free.
+    runs-on: xcode-27
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+      - name: Record toolchain
+        run: xcodebuild -version
+      - name: Test measurement core
+        run: swift test --package-path apps/ios
+      - name: Build unsigned device app
+        run: |
+          xcodebuild -project apps/ios/PracticaCapture.xcodeproj \
+            -scheme PracticaCapture -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/practica-ios" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - name: Package for personal signing
+        run: |
+          mkdir -p "$RUNNER_TEMP/package/Payload" "$RUNNER_TEMP/artifacts"
+          ditto "$RUNNER_TEMP/practica-ios/Build/Products/Release-iphoneos/PracticaCapture.app" \
+            "$RUNNER_TEMP/package/Payload/PracticaCapture.app"
+          ditto -c -k --keepParent "$RUNNER_TEMP/package/Payload" \
+            "$RUNNER_TEMP/artifacts/PracticaCapture.ipa"
+          cd "$RUNNER_TEMP/artifacts"
+          shasum -a 256 PracticaCapture.ipa > SHA256SUMS
+          echo 'Unsigned development app. Requires personal signing before installation. Measurements are experimental.' > README.txt
+      - name: Save iPhone package
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: practica-iphone-personal-signing
+          path: ${{ runner.temp }}/artifacts/
+          retention-days: 1
+          if-no-files-found: error

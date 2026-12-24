@@ -353,7 +353,21 @@ class JournalEntrySerializer(serializers.ModelSerializer):
         return attrs
 
 
-class SessionSerializer(serializers.ModelSerializer):
+class DrummingSummaryMixin:
+    def get_drumming_measurement(self, obj):
+        request = self.context.get('request')
+        if not request or obj.user_id != request.user.id:
+            return None
+        measurement = getattr(obj, 'drumming_measurement', None)
+        if measurement is None:
+            return None
+        if not getattr(settings, 'PRACTICA_DRUMMING_ENABLED', False):
+            return {'id': measurement.id, 'available': False, 'validation_status': 'experimental'}
+        from .drumming import measurement_summary
+        return measurement_summary(measurement)
+
+
+class SessionSerializer(DrummingSummaryMixin, serializers.ModelSerializer):
     chapters = ChapterSerializer(many=True, read_only=True)
     video_feedback = VideoFeedbackSerializer(many=True, read_only=True)
     active_review_link = serializers.SerializerMethodField()
@@ -373,6 +387,7 @@ class SessionSerializer(serializers.ModelSerializer):
     client_upload_id = serializers.CharField(write_only=True, required=False, allow_blank=True)
     timing_metadata = serializers.JSONField(required=False, allow_null=True)
     proof_result = SessionProofResultSerializer(read_only=True)
+    drumming_measurement = serializers.SerializerMethodField()
 
     class Meta:
         model = Session
@@ -385,7 +400,7 @@ class SessionSerializer(serializers.ModelSerializer):
                   'client_upload_id',
                   'ml_training_enabled', 'ml_training_consent_source', 'ml_training_consent_at',
                   'ml_training_consent_revoked_at', 'ml_training_consent_revocation_source',
-                  'tag_names', 'assets', 'proof_result',
+                  'tag_names', 'assets', 'proof_result', 'drumming_measurement',
                   'chapters', 'video_feedback', 'active_review_link', 'chapter_count', 'video_feedback_count', 'owner',
                   'challenge_responses', 'can_edit']
         read_only_fields = [
@@ -459,7 +474,7 @@ class SessionSerializer(serializers.ModelSerializer):
     def validate_timing_metadata(self, value):
         return parse_timing_metadata(value)
 
-class SessionListSerializer(serializers.ModelSerializer):
+class SessionListSerializer(DrummingSummaryMixin, serializers.ModelSerializer):
     video_feedback_count = serializers.SerializerMethodField()
     can_edit = serializers.SerializerMethodField()
     processing_status = serializers.CharField(read_only=True)
@@ -468,6 +483,7 @@ class SessionListSerializer(serializers.ModelSerializer):
     poster_image_url = serializers.SerializerMethodField()
     resolution = serializers.SerializerMethodField()
     proof_result = SessionProofResultSerializer(read_only=True)
+    drumming_measurement = serializers.SerializerMethodField()
 
     class Meta:
         model = Session
@@ -475,7 +491,7 @@ class SessionListSerializer(serializers.ModelSerializer):
                   'duration_seconds', 'timing_metadata', 'recorded_at', 'created_at',
                   'processing_status', 'processing_job_id', 'processing_error',
                   'poster_image_url', 'resolution', 'video_feedback_count',
-                  'proof_result', 'can_edit']
+                  'proof_result', 'drumming_measurement', 'can_edit']
         read_only_fields = ['id', 'recorded_at', 'created_at']
 
     def get_video_feedback_count(self, obj):

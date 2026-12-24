@@ -18,6 +18,7 @@ from videos.views import (
     favicon,
 )
 from videos.library.api import SessionViewSet
+from videos.drumming import DrummingSessionViewSet
 from videos.journal_api import JournalEntryViewSet, RoutineItemViewSet, RoutineViewSet
 from videos.reviews.api import (
     ReviewRequestViewSet,
@@ -44,6 +45,7 @@ from videos.reviews.api import (
 
 router = DefaultRouter()
 router.register(r'sessions', SessionViewSet, basename='session')
+router.register(r'drumming-sessions', DrummingSessionViewSet, basename='drumming-session')
 router.register(r'routines', RoutineViewSet, basename='routine')
 router.register(r'routine-items', RoutineItemViewSet, basename='routine-item')
 router.register(r'journal-entries', JournalEntryViewSet, basename='journal-entry')

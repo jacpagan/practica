@@ -1,6 +1,18 @@
 # Practica Master Spec
 
-## Current direction — November 7, 2026
+## Current direction — December 20, 2026
+
+Práctica is evolving into a private drumming measurement instrument for its owner, with a native iPhone capture client integrated into the existing private web archive. Keep one product, existing authentication and infrastructure, and one shared Session history. Preserve existing users, recordings, legacy workflows and deployed resources. Commercialization is outside V1.
+
+The approved runtime setup is one pad, two unmodified sticks, matched grip and one frontal camera, for continuous single-stroke sixteenth notes up to 200 BPM. Targets are ±0.25 inch height error, ±5 ms strike-time error and ≤100 ms live feedback latency. These targets remain unvalidated; neither source code nor synthetic tests establish them. Use objective observations, explicit inference/provenance, confidence semantics, calibration validity, missingness and uncertainty. Physical measurements and motion alerts require independent reference evidence before claiming acceptance.
+
+The owner subsequently authorized implementation. Production deployment still requires explicit authorization, overriding the usual publish/merge/deploy default. Work in an isolated branch/environment; retain measurements by default and make full-recording retention a separate choice. The camera remains the primary live interface. Conventional CV experiments precede ML or additional services.
+
+The owner also approved [local recorded-clip tracking experiments](../tools/clip-replay/README.md) while Apple signing is paused. Reuse the native Swift tracker and keep personal video and frames on the Mac, excluded from GitHub and remote analysis. This development dataset supports the same product and does not create a second practice archive. Numerical precision and real-footage tracking acceptance remain unproven.
+
+Detailed current specifications: [audit and delivery plan](drumming-instrument/audit.md), [PRD](drumming-instrument/prd.md), [architecture](drumming-instrument/architecture.md), and [acceptance matrix](drumming-instrument/acceptance-matrix.md). [Implementation and readiness](drumming-instrument/implementation-status.md) records the current delivery and validation state. These elaborate this master direction. The older product/pilot material below is historical context wherever it conflicts with the drumming directive.
+
+## Previous direction — November 7, 2026
 
 Practica is a simple private video app for any practice. Record or upload a video, play it back, and return to your video archive. The app does not need to know the activity. Qigong progression, routines, journal actions, prescribed exercises, and skill-specific programs are outside the active product. Existing recordings and private access remain protected. This direction supersedes the pilot and roadmap below.
 

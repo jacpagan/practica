@@ -10,6 +10,7 @@ import dj_database_url
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 RUNNING_TESTS = any(arg == 'test' for arg in sys.argv[1:])
+PRACTICA_DRUMMING_ENABLED = os.environ.get('PRACTICA_DRUMMING_ENABLED', '').lower() == 'true'
 DEBUG = os.environ.get('DEBUG', 'False').lower() in ['true', '1', 'yes']
 
 _secret_key = os.environ.get('DJANGO_SECRET_KEY', '')

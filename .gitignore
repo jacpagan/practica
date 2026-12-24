@@ -11,3 +11,6 @@ staticfiles/
 media/
 
 .cursor/debug-*.log
+
+# Private recorded-clip experiments: originals, frames, reports and local binaries.
+local-drumming/
